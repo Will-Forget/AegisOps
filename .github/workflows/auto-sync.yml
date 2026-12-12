@@ -1,0 +1,97 @@
+name: 全量同步 AegisOps
+
+on:
+  workflow_dispatch: # 允许手动触发
+  schedule: 
+    - cron: '0 */12 * * *' # 每 12 小时自动运行一次
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    # 全量同步 Releases 附件耗时极长，将超时限制拉满到 6 小时
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout your fork
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.MY_GIT_TOKEN }}
+          fetch-depth: 0
+
+      - name: Hard Sync Code and ALL Tags
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # 调大 HTTP 缓冲区（500MB），防止推送海量 Tags 时报错
+          git config --global http.postBuffer 524288000
+          
+          # 👇 强制在本地创建并切换到 main 分支（本项目默认分支）
+          git checkout -B main
+          
+          cp .github/workflows/auto-sync.yml /tmp/auto-sync.yml
+          
+          git remote add upstream https://github.com/knot07/AegisOps.git
+          
+          # 拉取上游 main 分支以及所有 Tags
+          git fetch upstream main --tags --force
+          
+          git reset --hard upstream/main
+          
+          mkdir -p .github/workflows
+          cp /tmp/auto-sync.yml .github/workflows/auto-sync.yml
+          git add .github/workflows/auto-sync.yml
+          git commit -m "chore: keep auto-sync workflow [skip ci]" || true
+          
+          # 推送 main 分支
+          git push origin main --force
+          
+          echo "开始推送所有 Tags..."
+          git push origin --tags --force
+
+      - name: Sync ALL Releases
+        env:
+          GH_TOKEN: ${{ secrets.MY_GIT_TOKEN }}
+          UPSTREAM_REPO: knot07/AegisOps
+          TARGET_REPO: ${{ github.repository }}
+        run: |
+          echo "开始拉取上游所有 Release 列表..."
+          
+          # 加入容错：若 API 异常或返回空，则视为无 Release 并平滑退出
+          TAGS=$(gh api repos/$UPSTREAM_REPO/releases --paginate 2>/dev/null | jq -r '.[].tag_name' | tac || true)
+          
+          if [ -z "$TAGS" ]; then
+            echo "ℹ️ 上游仓库没有找到任何 Release，跳过同步步骤。"
+            exit 0
+          fi
+          
+          for TAG in $TAGS; do
+            if gh release view "$TAG" --repo $TARGET_REPO >/dev/null 2>&1; then
+              echo "✅ 本地已存在 $TAG，跳过。"
+              continue
+            fi
+            
+            echo "⏳ 正在全量同步 $TAG ..."
+            TITLE=$(gh api repos/$UPSTREAM_REPO/releases/tags/$TAG --jq '.name' 2>/dev/null || echo "$TAG")
+            BODY=$(gh api repos/$UPSTREAM_REPO/releases/tags/$TAG --jq '.body' 2>/dev/null || echo "同步自上游")
+            
+            mkdir -p "./assets/$TAG"
+            # 下载附件，静默处理无附件的 Release
+            gh release download "$TAG" --repo $UPSTREAM_REPO --dir "./assets/$TAG" 2>/dev/null || true
+            
+            if [ -z "$(ls -A ./assets/$TAG 2>/dev/null)" ]; then
+              gh release create "$TAG" --repo $TARGET_REPO --title "$TITLE" --notes "$BODY" --verify-tag
+            else
+              gh release create "$TAG" --repo $TARGET_REPO --title "$TITLE" --notes "$BODY" ./assets/$TAG/* --verify-tag
+            fi
+          done
+          
+          # 强制校准 Latest 标签
+          UPSTREAM_LATEST=$(gh api repos/$UPSTREAM_REPO/releases/latest --jq '.tag_name' 2>/dev/null || true)
+          if [ -n "$UPSTREAM_LATEST" ] && gh release view "$UPSTREAM_LATEST" --repo $TARGET_REPO >/dev/null 2>&1; then
+            gh release edit "$UPSTREAM_LATEST" --repo $TARGET_REPO --latest
+          fi
+          echo "🎉 所有代码、Tags 和 Releases 全量同步完毕！"
