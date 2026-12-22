@@ -1,0 +1,31 @@
+secrets:
+  - cyberstrikeai_base_url
+  - cyberstrikeai_username
+  - cyberstrikeai_password
+  - hunter_api_key
+  - hunter_base_url
+  - quake_api_key
+  - quake_base_url
+  - zoomeye_api_key
+  - zoomeye_base_url
+routes:
+  - method: GET
+    path: /engines/config
+    handler: handlers.engine_config
+    description: Read per-engine configuration status from the recon engine
+    timeoutMs: 15000
+  - method: POST
+    path: /engines/config
+    handler: handlers.engine_config_save
+    description: Save per-engine API key and base URL
+    timeoutMs: 25000
+  - method: POST
+    path: /engines/search
+    handler: handlers.engine_search
+    description: Proxy one asset-mapping engine search request
+    timeoutMs: 30000
+  - method: POST
+    path: /engines/parse
+    handler: handlers.engine_parse
+    description: Proxy natural-language to query-syntax parsing
+    timeoutMs: 30000

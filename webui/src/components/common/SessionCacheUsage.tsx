@@ -1,4 +1,5 @@
-import { ChevronDown, Database } from 'lucide-react';
+import WorkspaceGlyph from './WorkspaceGlyph';
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { summarizeCacheUsage, type CacheUsageCall } from '@/features/session-chat/cacheUsage';
 
@@ -23,7 +24,7 @@ export default function SessionCacheUsage({ calls, isActive = false, scope = 're
   return (
     <details data-testid="session-cache-usage" className={`group/cache max-w-full text-xs text-slate-500 dark:text-zinc-400 ${scope === 'session' ? 'border-t border-ui-border px-3 py-3' : 'mt-3'}`}>
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-        <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <WorkspaceGlyph kind="dataset" size="xs" />
         <span>{t(scope === 'session' ? 'chat.cacheUsage.sessionSummary' : 'chat.cacheUsage.summary', { rate: formatRate(summary.hitRate) })}</span>
         <span>{t('chat.cacheUsage.coverage', { reported: summary.reportedCalls, total: summary.totalCalls })}</span>
         {isActive && <span>{t('chat.cacheUsage.updating')}</span>}

@@ -1,0 +1,27 @@
+{
+  "status": "ready",
+  "loadedAt": 1797935332692,
+  "error": null,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/engines/config",
+      "handler": "handlers.engine_config"
+    },
+    {
+      "method": "POST",
+      "path": "/engines/config",
+      "handler": "handlers.engine_config_save"
+    },
+    {
+      "method": "POST",
+      "path": "/engines/search",
+      "handler": "handlers.engine_search"
+    },
+    {
+      "method": "POST",
+      "path": "/engines/parse",
+      "handler": "handlers.engine_parse"
+    }
+  ]
+}

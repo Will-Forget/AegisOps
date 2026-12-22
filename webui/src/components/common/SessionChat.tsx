@@ -6658,7 +6658,7 @@ function ChatMessageBubbleInner({
       : 0
   );
   const footerTimestamp = showTimestamp && message.timestamp
-    ? <span className="select-none text-[11px] text-[#8b929d] dark:text-[#9aa7b4]">{formatSmartTime(displayTimestamp, i18n.language)}</span>
+    ? <span className="select-none inline-flex items-center gap-1 text-[11px] text-ui-secondary tabular-nums"><WorkspaceGlyph kind="duration" size="micro" />{formatSmartTime(displayTimestamp, i18n.language)}</span>
     : null;
   const footer = !compact && showActions && visiblePartCount > 0 && !isEditing ? (
     <div className={`mt-1.5 flex items-center ${

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "hub.component.v1",
+  "id": "asset-map-scene",
+  "name": "资产测绘",
+  "components": [
+    {
+      "type": "webui",
+      "id": "asset_map"
+    }
+  ]
+}

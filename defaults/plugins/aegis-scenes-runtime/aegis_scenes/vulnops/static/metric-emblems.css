@@ -22,8 +22,8 @@ html.dark body[data-aegis-scene=vulnops] .metric-emblem { --metric-ink:#9dd5ff; 
 html.dark body[data-aegis-scene=vulnops] .metric-emblem[data-metric-icon=alert] { --metric-ink:#ffacb9; }
 html.dark body[data-aegis-scene=vulnops] .metric-emblem[data-metric-icon=clock] { --metric-ink:#ffd195; }
 html.dark body[data-aegis-scene=vulnops] .metric-emblem[data-metric-icon=check] { --metric-ink:#96e5c5; }
-body[data-aegis-scene=vulnops] .metric-emblem > svg { display:block; width:20px; height:20px; }
-.metric-emblem-fill { fill:color-mix(in srgb,var(--metric-pigment) 25%,transparent); }
+body[data-aegis-scene=vulnops] .metric-emblem > svg { display:block; width:22px; height:22px; }
+.metric-emblem svg > path:last-child { stroke: white; stroke-width: 2.4; fill: none; }
 @media (max-width:600px) {
   body[data-aegis-scene=vulnops] .metric-emblem { width:24px;height:24px;border-radius:7px; }
   body[data-aegis-scene=vulnops] .metric-emblem > svg { width:16px;height:16px; }

@@ -124,6 +124,8 @@ def persist_collected(con, rows, synced):
     urls={};cves={};saved={};changes={}
     for old in con.execute('SELECT id,'+','.join(fields)+' FROM ti_items'):
         group=source_id(old['source']);urls[(group,old['url'].rstrip('/'))]=old['id']
+        if group=='aliyun' and re.fullmatch(r'https://avd\.aliyun\.com/detail\?id=AVD-\d{4}-\d+',old['url']):
+            urls[(group,'https://avd.aliyun.com/vuln/'+old['url'].split('=')[-1])]=old['id']
         if old['cve']:cves.setdefault((group,old['cve']),set()).add(old['id'])
         saved[old['id']]=tuple(old[name] for name in fields)
     for item in rows:
@@ -133,6 +135,9 @@ def persist_collected(con, rows, synced):
             if len(candidates)==1:existing=next(iter(candidates))
         iid=existing or digest(['direct',item['source_id'],item['key']])
         fields_by_name={name:safe_url(item[name]) if name=='url' else item[name] for name in fields}
+        if item['url'].startswith(THREATBOOK_ARTICLE_URL) and iid in saved:
+            old=dict(zip(fields,saved[iid]))
+            if len(old['info'])>len(fields_by_name['info']):fields_by_name['info']=old['info']
         if item.get('coverage')=='homepage' and iid in saved:
             old=dict(zip(fields,saved[iid]))
             for name in ('source','info','severity'):

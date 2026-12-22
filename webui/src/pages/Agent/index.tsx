@@ -1,6 +1,6 @@
 import {AgentIdentity, agentStyle} from '@/components/common/VisualIdentity';
 import { useState, useEffect, useMemo } from 'react';
-import { Bot, Plus, Cpu, Search, RefreshCw } from 'lucide-react';
+import { Bot, Plus, Cpu, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '@/components/common/PageHeader';
 import WorkspaceGlyph from '@/components/common/WorkspaceGlyph';
@@ -174,7 +174,7 @@ export default function AgentPage() {
       {error && <p role="alert" className="px-4 py-2 text-sm text-red-600">{error}</p>}
       {/* Toolbar — mirrors the Skill page toolbar style */}
       <div className="px-4 py-2 border-b border-gray-100 flex items-center gap-2 max-md:px-0">
-        <label className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ui-muted" /><input aria-label={i18n.language.startsWith('zh') ? '搜索智能体' : 'Search agents'} placeholder={i18n.language.startsWith('zh') ? '搜索智能体名称、描述…' : 'Search agents…'} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="h-10 w-full rounded-xl border border-ui-border bg-ui-surface pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-ui-focus" /></label>
+        <label className="relative min-w-0 flex-1"><WorkspaceGlyph kind="search" size="xs" className="glyph-search-field" /><input aria-label={i18n.language.startsWith('zh') ? '搜索智能体' : 'Search agents'} placeholder={i18n.language.startsWith('zh') ? '搜索智能体名称、描述…' : 'Search agents…'} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="h-10 w-full rounded-xl border border-ui-border bg-ui-surface pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-ui-focus" /></label>
 
       </div>
 

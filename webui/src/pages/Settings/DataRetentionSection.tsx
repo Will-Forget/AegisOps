@@ -1,7 +1,8 @@
+import FeatureMark, { type FeatureKind } from '@/components/common/FeatureMark';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { History, Loader2, MessageSquareText, MessagesSquare, RefreshCw, ScrollText, type LucideIcon } from 'lucide-react';
+import { Loader2, RefreshCw } from 'lucide-react';
 import WorkspaceGlyph from '@/components/common/WorkspaceGlyph';
 import { useToast } from '@/components/common/Toast';
 import { requestConfirm } from '@/components/common/ConfirmDialog';
@@ -29,12 +30,12 @@ function samePolicy(a: DataRetentionPolicy, b: DataRetentionPolicy): boolean {
 }
 
 function RetentionRow({
-  icon: Icon,
+  icon,
   title,
   description,
   children,
 }: {
-  icon: LucideIcon;
+  icon: FeatureKind;
   title: string;
   description: string;
   children: ReactNode;
@@ -42,9 +43,7 @@ function RetentionRow({
   return (
     <div className="flex flex-col gap-3 border-b border-zinc-200 py-5 last:border-b-0 dark:border-zinc-800 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-center md:gap-8">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
-          <Icon className="h-5 w-5" />
-        </span>
+        <FeatureMark kind={icon} />
         <div className="min-w-0">
           <h4 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">{title}</h4>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
@@ -232,17 +231,17 @@ export default function DataRetentionSection() {
     return summary;
   };
 
-  const rows: Array<{ key: PolicyKey; icon: LucideIcon; title: string; description: string }> = [
-    { key: 'logDays', icon: ScrollText, title: t('dataRetentionLogs'), description: t('dataRetentionLogsDescription') },
+  const rows: Array<{ key: PolicyKey; icon: FeatureKind; title: string; description: string }> = [
+    { key: 'logDays', icon: 'logs', title: t('dataRetentionLogs'), description: t('dataRetentionLogsDescription') },
     {
       key: 'messageDays',
-      icon: MessageSquareText,
+      icon: 'messages',
       title: t('dataRetentionMessages'),
       description: t('dataRetentionMessagesDescription'),
     },
     {
       key: 'sessionDays',
-      icon: MessagesSquare,
+      icon: 'sessions',
       title: t('dataRetentionSessions'),
       description: t('dataRetentionSessionsDescription'),
     },
@@ -254,9 +253,7 @@ export default function DataRetentionSection() {
       className="aegis-preference-panel mt-6 rounded-xl border border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-900"
     >
       <div className="flex items-start gap-3 border-b border-zinc-200 py-5 dark:border-zinc-800">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400">
-          <History className="h-5 w-5" />
-        </span>
+        <FeatureMark kind="expiry" />
         <div className="min-w-0">
           <h3 id="data-retention-title" className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
             {t('dataRetention')}

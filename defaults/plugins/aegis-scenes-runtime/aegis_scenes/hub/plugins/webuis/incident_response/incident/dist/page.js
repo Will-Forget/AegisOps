@@ -85,55 +85,58 @@ async function req(path, data, method = "POST") {
 }
 var labels = { new: "\u5F85\u542F\u52A8", queued: "\u5F85\u8C03\u67E5", investigating: "\u8C03\u67E5\u4E2D", closed: "\u5DF2\u5F52\u6863", running: "\u6267\u884C\u4E2D", review: "\u5F85\u590D\u6838", failed: "\u6267\u884C\u5931\u8D25", interrupted: "\u5DF2\u4E2D\u65AD", completed: "\u5B8C\u6210", blocked: "\u5F85\u914D\u7F6E", partial: "\u90E8\u5206\u5B8C\u6210", submitted: "\u5DF2\u63D0\u4EA4", downloaded: "\u5DF2\u4E0B\u8F7D" };
 function Icon({ type = "shield" }) {
-  return /* @__PURE__ */ jsx("svg", { width: "21", height: "21", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round", children: type === "file" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
+  return /* @__PURE__ */ jsx("svg", { "aria-hidden": "true", width: "21", height: "21", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round", children: type === "file" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
     /* @__PURE__ */ jsx("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" }),
     /* @__PURE__ */ jsx("path", { d: "M14 2v6h6M8 13h8M8 17h5" })
-  ] }) : type === "host" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
-    /* @__PURE__ */ jsx("rect", { x: "3", y: "3", width: "18", height: "13", rx: "2" }),
-    /* @__PURE__ */ jsx("path", { d: "M8 21h8M12 16v5M7 8l2 2-2 2M12 12h4" })
-  ] }) : /* @__PURE__ */ jsxs(Fragment2, { children: [
+  ] }) : type === "host" ? /* @__PURE__ */ jsx(HostMark, {}) : /* @__PURE__ */ jsxs(Fragment2, { children: [
     /* @__PURE__ */ jsx("path", { d: "m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6Z" }),
     /* @__PURE__ */ jsx("path", { d: "m8 12 3 3 5-6" })
   ] }) });
 }
 function StageIcon({ stage }) {
-  const shapes = {
+  const marks = {
     intake: /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("path", { fill: "currentColor", fillOpacity: ".13", stroke: "none", d: "m16 3 10 4v8c0 6-10 13-10 13S6 21 6 15V7Z" }),
-      /* @__PURE__ */ jsx("path", { d: "m16 3 10 4v8c0 6-10 13-10 13S6 21 6 15V7Z" }),
-      /* @__PURE__ */ jsx("path", { d: "m11 15 3.5 3.5L21 12" })
+      /* @__PURE__ */ jsx("path", { stroke: "none", fill: "#2476ee", d: "M12 1 22 5v6q0 8-10 12Q2 19 2 11V5Z" }),
+      /* @__PURE__ */ jsx("path", { stroke: "none", fill: "#32bbff", d: "M12 1v22Q2 19 2 11V5Z" }),
+      /* @__PURE__ */ jsx("path", { d: "m7 11 3 3 6-6" })
     ] }),
     logs: /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("rect", { x: "3", y: "4", width: "11", height: "8", rx: "2", fill: "currentColor", fillOpacity: ".12" }),
-      /* @__PURE__ */ jsx("rect", { x: "18", y: "20", width: "11", height: "8", rx: "2", fill: "currentColor", fillOpacity: ".12" }),
-      /* @__PURE__ */ jsx("path", { d: "M8.5 12v4h15v4M6 7h5M21 24h5M5 25l4-4m-4 0h4v4M23 6l4 4m0-4v4h-4" })
+      /* @__PURE__ */ jsx("path", { stroke: "#7954dc", d: "M6 9v4h12v4" }),
+      /* @__PURE__ */ jsx("rect", { stroke: "none", x: "1", y: "2", width: "13", height: "8", rx: "2.5", fill: "#9662ff" }),
+      /* @__PURE__ */ jsx("rect", { stroke: "none", x: "10", y: "15", width: "13", height: "8", rx: "2.5", fill: "#6542ec" }),
+      /* @__PURE__ */ jsx("path", { d: "M5 6h3m6 13h3" })
     ] }),
     host: /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("rect", { x: "3", y: "5", width: "24", height: "17", rx: "3", fill: "currentColor", fillOpacity: ".12" }),
-      /* @__PURE__ */ jsx("path", { d: "M8 27h10M13 22v5M7 10l3 3-3 3M13 16h3" }),
-      /* @__PURE__ */ jsx("circle", { cx: "23", cy: "21", r: "5", fill: "var(--stage-soft)" }),
-      /* @__PURE__ */ jsx("circle", { cx: "23", cy: "21", r: "5" }),
-      /* @__PURE__ */ jsx("path", { d: "m27 25 3 3" })
+      /* @__PURE__ */ jsx(HostMark, {}),
+      /* @__PURE__ */ jsx("circle", { stroke: "none", fill: "#14c4b4", cx: "16", cy: "15", r: "5.5" }),
+      /* @__PURE__ */ jsx("circle", { stroke: "none", fill: "#fff", cx: "16", cy: "15", r: "2.7" }),
+      /* @__PURE__ */ jsx("path", { d: "m19 18 3.5 3.5", stroke: "#12aeaa" })
     ] }),
     sample: /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("path", { fill: "currentColor", fillOpacity: ".12", d: "M7 3h11l7 7v17H7Z", stroke: "none" }),
-      /* @__PURE__ */ jsx("path", { d: "M18 3H7v24h18V10l-7-7Zm0 0v7h7M11 14h8M11 18h5" }),
-      /* @__PURE__ */ jsx("circle", { cx: "22", cy: "24", r: "5", fill: "var(--stage-soft)" }),
-      /* @__PURE__ */ jsx("path", { d: "M20 23v3m2-4v4m2-3v3" })
+      /* @__PURE__ */ jsx("path", { stroke: "none", d: "M4 4q0-3 3-3h8l6 6v13q0 3-3 3H7q-3 0-3-3Z", fill: "#f68613" }),
+      /* @__PURE__ */ jsx("path", { stroke: "none", fill: "#ffd044", d: "M15 1v7h6Z" }),
+      /* @__PURE__ */ jsx("path", { d: "m10 11-3 3 3 3m5-6 3 3-3 3" })
     ] }),
     sandbox: /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("path", { d: "m16 3 12 6-12 6L4 9l12-6Z", fill: "currentColor", fillOpacity: ".12" }),
-      /* @__PURE__ */ jsx("path", { d: "M4 9v14l12 6 12-6V9M16 15v14" }),
-      /* @__PURE__ */ jsx("path", { d: "m10 12-2 6 4 3m10-9 2 6-4 3M16 19v4" })
+      /* @__PURE__ */ jsx("path", { stroke: "none", d: "M1 7v11l10 5V12Z", fill: "#9357ef" }),
+      /* @__PURE__ */ jsx("path", { stroke: "none", d: "M23 7v11l-10 5V12Z", fill: "#583ce0" }),
+      /* @__PURE__ */ jsx("path", { stroke: "none", d: "m2 5.5 10-5 10 5-10 5Z", fill: "#bd88ff" })
     ] }),
     report: /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("rect", { x: "5", y: "4", width: "21", height: "24", rx: "3", fill: "currentColor", fillOpacity: ".12" }),
-      /* @__PURE__ */ jsx("path", { d: "M10 10h11M10 15h7M10 22v-3m4 3v-5" }),
-      /* @__PURE__ */ jsx("circle", { cx: "24", cy: "23", r: "6", fill: "var(--stage-soft)" }),
-      /* @__PURE__ */ jsx("path", { d: "m21 23 2 2 4-4" })
+      /* @__PURE__ */ jsx("rect", { stroke: "none", x: "2", y: "1", width: "17", height: "21", rx: "3.5", fill: "#019e85" }),
+      /* @__PURE__ */ jsx("path", { d: "M6 6h9m-9 5h5" }),
+      /* @__PURE__ */ jsx("circle", { stroke: "none", fill: "#12c38e", cx: "17", cy: "17", r: "7" }),
+      /* @__PURE__ */ jsx("path", { d: "m14 17 2 2 4-4" })
     ] })
   };
-  return /* @__PURE__ */ jsx("svg", { "data-stage-icon": stage, viewBox: "0 0 32 32", fill: "none", stroke: "currentColor", strokeWidth: "1.65", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: shapes[stage] });
+  return /* @__PURE__ */ jsx("svg", { "data-stage-icon": stage, viewBox: "0 0 24 24", fill: "none", stroke: "white", strokeWidth: "2.3", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: marks[stage] });
+}
+function HostMark() {
+  return /* @__PURE__ */ jsxs(Fragment2, { children: [
+    /* @__PURE__ */ jsx("path", { stroke: "none", fill: "#2365de", d: "M10 16h4v4h4v2H6v-2h4Z" }),
+    /* @__PURE__ */ jsx("rect", { stroke: "none", x: "1", y: "2", width: "22", height: "16", rx: "3", fill: "#328cfa" }),
+    /* @__PURE__ */ jsx("path", { d: "m5 7 3 3-3 3m7-1h4", stroke: "white", strokeWidth: "2.2", fill: "none" })
+  ] });
 }
 function ActivityMessage({ message }) {
   const parts = message.split(/(\b[0-9a-fA-F]{32,}\b|\b(?:\d{1,3}\.){3}\d{1,3}\b|(?<![\w:/])\/(?:[\w.@+-]+\/)*[\w@+-]+(?:\.[\w@+-]+)*)/g);
@@ -1578,18 +1581,6 @@ function IncidentPage() {
             ] })
           ] }),
           tab === "evidence" && /* @__PURE__ */ jsxs(Fragment2, { children: [
-            /* @__PURE__ */ jsxs("div", { className: "rea-environment", children: [
-              /* @__PURE__ */ jsx(StageIcon, { stage: "sample" }),
-              /* @__PURE__ */ jsxs("div", { children: [
-                /* @__PURE__ */ jsx("strong", { children: "REA \xB7 Ghidra \u6DF1\u5EA6\u9759\u6001\u9006\u5411" }),
-                /* @__PURE__ */ jsxs("p", { children: [
-                  reaStatus?.ready ? "\u5F15\u64CE\u5DF2\u5C31\u7EEA \xB7 Linux / WSL2 \xB7 AI \u6309\u8BC1\u636E\u9009\u62E9\u51FD\u6570\u4E0E\u8C03\u7528\u5173\u7CFB" : "\u5C1A\u672A\u5B89\u88C5\u6216\u73AF\u5883\u672A\u5C31\u7EEA",
-                  "\u3002PE / ELF \u4F7F\u7528\u9759\u6001\u53CD\u7F16\u8BD1\u3002"
-                ] })
-              ] }),
-              !reaStatus?.ready && /* @__PURE__ */ jsx("button", { className: "primary", disabled: !!busy, onClick: () => void openOptional("rea_install"), children: "\u5B89\u88C5 REA" })
-            ] }),
-            /* @__PURE__ */ jsx("div", { className: "notice", children: "\u8BC1\u636E\u4E3A\u539F\u59CB\u54CD\u5E94\u6216\u5B9E\u9645\u91C7\u96C6\u5185\u5BB9\uFF0C\u4E0B\u8F7D\u524D\u6821\u9A8C SHA-256\u3002\u6837\u672C\u4EE5 .bin \u9644\u4EF6\u4E0B\u8F7D\uFF0C\u8BF7\u5728\u9694\u79BB\u73AF\u5883\u4E2D\u5904\u7406\u3002\u4E0A\u4F20\u5916\u90E8\u6C99\u7BB1\u524D\u786E\u8BA4\u6587\u4EF6\u53EF\u5BF9\u5916\u5171\u4EAB\u3002" }),
             /* @__PURE__ */ jsxs("div", { className: "evidence-browser", children: [
               /* @__PURE__ */ jsx("div", { className: "evidence-category-tabs", role: "group", "aria-label": "\u8BC1\u636E\u5206\u7C7B", children: [["all", "\u5168\u90E8\u8BC1\u636E"], ...evidenceCategories].map(([key, name]) => /* @__PURE__ */ jsxs("button", { type: "button", "aria-pressed": evidenceFilter === key, onClick: () => setEvidenceFilter(key), children: [
                 name,
@@ -1609,6 +1600,17 @@ function IncidentPage() {
                   " \u9879"
                 ] })
               ] })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "rea-environment", children: [
+              /* @__PURE__ */ jsx(StageIcon, { stage: "sample" }),
+              /* @__PURE__ */ jsxs("div", { children: [
+                /* @__PURE__ */ jsx("strong", { children: "REA \xB7 Ghidra \u6DF1\u5EA6\u9759\u6001\u9006\u5411" }),
+                /* @__PURE__ */ jsxs("p", { children: [
+                  reaStatus?.ready ? "\u5F15\u64CE\u5DF2\u5C31\u7EEA \xB7 Linux / WSL2 \xB7 AI \u6309\u8BC1\u636E\u9009\u62E9\u51FD\u6570\u4E0E\u8C03\u7528\u5173\u7CFB" : "\u5C1A\u672A\u5B89\u88C5\u6216\u73AF\u5883\u672A\u5C31\u7EEA",
+                  "\u3002PE / ELF \u4F7F\u7528\u9759\u6001\u53CD\u7F16\u8BD1\u3002"
+                ] })
+              ] }),
+              !reaStatus?.ready && /* @__PURE__ */ jsx("button", { className: "primary", disabled: !!busy, onClick: () => void openOptional("rea_install"), children: "\u5B89\u88C5 REA" })
             ] }),
             !evidenceItems.length && /* @__PURE__ */ jsxs("div", { className: "empty", children: [
               /* @__PURE__ */ jsx(Icon, { type: "file" }),

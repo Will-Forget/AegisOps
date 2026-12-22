@@ -9,6 +9,7 @@ import os
 import shutil
 from pathlib import Path
 from typing import List, Literal, Optional, Set
+from aegisops.server.routes.skill_market import router as skill_market_router
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 
@@ -84,6 +85,7 @@ def _validate_skill_description(description: str) -> str:
 
 
 router = APIRouter()
+router.include_router(skill_market_router)
 log = Log.create(service="skill-routes")
 
 

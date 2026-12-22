@@ -44,15 +44,17 @@ html .aegis-model-choice-group .aegis-model-choice-row[data-model-selected=true]
 /* Compact icon-only actions use theme ink rather than washed-out card text. */
 .aegis-model-icon-action {
   --model-action-ink:color-mix(in srgb,var(--skin-accent,rgb(var(--ui-focus))) 45%,rgb(var(--ui-text)));
-  display:inline-grid;place-items:center;flex:none;width:32px;height:32px;
+  display:inline-grid;place-items:center;flex:none;width:26px;height:26px;padding:0;
   color:var(--model-action-ink);background:rgb(var(--ui-subtle));
-  border:1px solid rgb(var(--ui-border));border-radius:9px;
+  border:1px solid rgb(var(--ui-border));border-radius:7px;
   transition:background-color .16s ease-out,border-color .16s ease-out;
 }
 .aegis-model-icon-action:hover:not(:disabled) { background:rgb(var(--ui-hover));border-color:rgb(var(--ui-control)); }
 .aegis-model-icon-action:focus-visible { outline:2px solid rgb(var(--ui-focus));outline-offset:2px; }
 html .aegis-model-icon-action .workspace-glyph[data-tone] { background:none;--glyph-ink:var(--model-action-ink);--glyph-pigment:var(--model-action-ink); }
-.aegis-model-icon-action .workspace-glyph>svg { width:18px;height:18px; }
+.aegis-model-icon-action .workspace-glyph,
+.aegis-model-overview .aegis-model-icon-action .workspace-glyph > svg,
+.aegis-provider-card .aegis-model-icon-action .workspace-glyph > svg { width:15px;height:15px; }
 @media (prefers-reduced-motion:reduce) { .aegis-model-icon-action { transition:none; } }
 
 /* Inventory rows are shared by provider creation and editing. The model tint

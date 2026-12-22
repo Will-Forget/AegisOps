@@ -1,21 +1,11 @@
+import FeatureMark, { type FeatureKind } from '@/components/common/FeatureMark';
 import WorkspaceGlyph from '@/components/common/WorkspaceGlyph';
 import ThemeSkinPicker from '@/components/common/ThemeSkinPicker';
 import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, ComponentType, ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  ImageIcon,
-  Settings2,
-  Languages,
-  Monitor,
-  Moon,
-  RotateCcw,
-  ShieldCheck,
-  Sun,
-  TextCursorInput,
-  type LucideIcon,
-} from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import RoutePageSkeleton from '@/components/common/RoutePageSkeleton';
 import PageHeader from '@/components/common/PageHeader';
 import { ThemeContext } from '@/contexts/ThemeContext';
@@ -50,12 +40,12 @@ const ArchivedDataPage = lazySettingsPage(() => import('./ArchivedDataPanel'), [
 
 
 function PreferenceRow({
-  icon: Icon,
+  icon,
   title,
   description,
   children,
 }: {
-  icon: LucideIcon;
+  icon: FeatureKind;
   title: string;
   description: string;
   children: ReactNode;
@@ -63,9 +53,7 @@ function PreferenceRow({
   return (
     <section className="yushu-preference-row flex-col border-b border-zinc-200 py-6 last:border-b-0 dark:border-zinc-800 flex gap-4 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-center md:gap-8">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400 shrink-0">
-          <Icon aria-hidden="true" className="h-5 w-5" />
-        </span>
+        <FeatureMark kind={icon} />
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">{title}</h3>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
@@ -81,12 +69,12 @@ function PreferenceRow({
 function SegmentedOption({
   active,
   children,
-  icon: Icon,
+  icon,
   onClick,
 }: {
   active: boolean;
   children: ReactNode;
-  icon: LucideIcon;
+  icon: 'language' | 'system' | 'sun' | 'moon';
   onClick: () => void;
 }) {
   return (
@@ -101,7 +89,7 @@ function SegmentedOption({
       }`}
     >
       {/* Icons keep their size (dropped on very narrow screens); the filled background marks the selected option. */}
-      <Icon aria-hidden="true" className="h-4 w-4 shrink-0 max-[359px]:hidden" />
+      <FeatureMark kind={icon} size="inline" />
       {children}
     </button>
   );
@@ -141,7 +129,7 @@ function PreferenceSwitch({
 
 function PreferencesPanel() {
   const { t, i18n } = useTranslation('nav');
-  const { theme, mode: themeMode, setTheme } = useContext(ThemeContext);
+  const { mode: themeMode, setTheme } = useContext(ThemeContext);
   const {
     productName,
     configuredDisplayName,
@@ -277,7 +265,7 @@ function PreferencesPanel() {
 
       <div className="aegis-preference-panel rounded-xl border border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-900">
         <PreferenceRow
-          icon={TextCursorInput}
+          icon="identity"
           title={t('displayName')}
           description={t('displayNameDescription')}
         >
@@ -310,14 +298,14 @@ function PreferencesPanel() {
                 aria-label={t('resetDisplayName')}
                 className="inline-flex h-9 w-10 items-center justify-center rounded-md border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
               >
-                <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                <WorkspaceGlyph kind="reset" size="xs" />
               </button>
             </div>
           </div>
         </PreferenceRow>
 
         <PreferenceRow
-          icon={ImageIcon}
+          icon="favicon"
           title={t('favicon')}
           description={t('faviconDescription')}
         >
@@ -355,28 +343,28 @@ function PreferencesPanel() {
                 aria-label={t('resetFavicon')}
                 className="inline-flex h-9 w-10 items-center justify-center rounded-md border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
               >
-                <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                <WorkspaceGlyph kind="reset" size="xs" />
               </button>
             </div>
           </div>
         </PreferenceRow>
 
         <PreferenceRow
-          icon={Languages}
+          icon="language"
           title={t('language')}
           description={t('languageDescription')}
         >
           <div className="grid w-56 grid-cols-2 rounded-lg border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
             <SegmentedOption
               active={language === 'en-US'}
-              icon={Languages}
+              icon="language"
               onClick={() => void i18n.changeLanguage('en-US')}
             >
               EN
             </SegmentedOption>
             <SegmentedOption
               active={language === 'zh-CN'}
-              icon={Languages}
+              icon="language"
               onClick={() => void i18n.changeLanguage('zh-CN')}
             >
               中
@@ -385,28 +373,28 @@ function PreferencesPanel() {
         </PreferenceRow>
 
         <PreferenceRow
-          icon={theme === 'dark' ? Moon : Sun}
+          icon="theme"
           title={t('theme')}
           description={t('themeDescription')}
         >
           <div className="grid w-full grid-cols-3 rounded-lg border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
             <SegmentedOption
               active={themeMode === 'system'}
-              icon={Monitor}
+              icon="system"
               onClick={() => setTheme('system')}
             >
               {t('systemTheme')}
             </SegmentedOption>
             <SegmentedOption
               active={themeMode === 'light'}
-              icon={Sun}
+              icon="sun"
               onClick={() => setTheme('light')}
             >
               {t('lightTheme')}
             </SegmentedOption>
             <SegmentedOption
               active={themeMode === 'dark'}
-              icon={Moon}
+              icon="moon"
               onClick={() => setTheme('dark')}
             >
               {t('darkTheme')}
@@ -415,7 +403,7 @@ function PreferencesPanel() {
         </PreferenceRow>
 
         <PreferenceRow
-          icon={Sun}
+          icon="palette"
           title={i18n.language.startsWith('zh') ? '主题皮肤' : 'Color palette'}
           description={i18n.language.startsWith('zh') ? '独立搭配浅色或深色模式，即时生效' : 'Pairs with light or dark mode and applies instantly'}
         >
@@ -423,7 +411,7 @@ function PreferencesPanel() {
         </PreferenceRow>
 
         <PreferenceRow
-          icon={ShieldCheck}
+          icon="protection"
           title={t('toolFailureAutoDisable')}
           description={t('toolFailureAutoDisableDescription')}
         >

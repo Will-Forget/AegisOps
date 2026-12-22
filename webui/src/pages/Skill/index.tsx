@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import WorkspaceGlyph from '@/components/common/WorkspaceGlyph';
 import ResourceIdentity, {resourceStyle} from '@/components/common/ResourceIdentity';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -32,6 +33,7 @@ import { EnabledBadge } from '@/pages/Tool/components/badges';
 import EnabledSwitch from '@/components/plugin-groups/EnabledSwitch';
 import { requestConfirm } from '@/components/common/ConfirmDialog';
 
+const SkillMarket = lazy(() => import('./SkillMarket'));
 const PAGE_SIZE = 25;
 
 export default function SkillPage() {
@@ -45,6 +47,7 @@ export default function SkillPage() {
 
   const [sheetSkill, setSheetSkill] = useState<Skill | null>(null);
   const [showCreateSheet, setShowCreateSheet] = useState(false);
+  const [marketOpen, setMarketOpen] = useState(false);
   const [showInstallDialog, setShowInstallDialog] = useState(false);
   const [page, setPage] = useState(1);
   const [refreshing, setRefreshing] = useState(false);
@@ -374,6 +377,13 @@ export default function SkillPage() {
             <WorkspaceGlyph kind="refresh" size="xs" className={refreshing ? 'animate-spin' : ''} />
           </button>
           <button
+            type="button" onClick={() => setMarketOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-ui-border text-ui-text bg-ui-surface rounded-lg hover:bg-ui-hover text-sm whitespace-nowrap"
+          >
+            <WorkspaceGlyph kind="catalog" size="xs" />
+            {t('onlineSkills', { defaultValue: '在线技能' })}
+          </button>
+          <button
             onClick={() => setShowInstallDialog(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors text-sm max-md:whitespace-nowrap"
           >
@@ -534,6 +544,8 @@ export default function SkillPage() {
         />
       )}
 
+      {marketOpen && <Suspense fallback={<LoadingSpinner />}><SkillMarket installed={skills.map(skill => skill.name)} onClose={() => setMarketOpen(false)}
+        onInstalled={async () => { await refreshSkillsAndFetch({ force: true }); }} /></Suspense>}
       {showInstallDialog && (
         <SkillInstallDialog
           onClose={() => setShowInstallDialog(false)}

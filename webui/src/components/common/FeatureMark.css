@@ -1,0 +1,88 @@
+.feature-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, currentColor 19%, transparent);
+  background: linear-gradient(
+    145deg,
+    rgb(var(--ui-surface)),
+    color-mix(in srgb, currentColor 10%, rgb(var(--ui-surface)))
+  );
+  box-shadow: 0 2px 5px #14203a0a;
+}
+.feature-mark > svg {
+  width: 24px;
+  height: 24px;
+}
+.dark .feature-mark {
+  background: color-mix(in srgb, currentColor 12%, rgb(var(--ui-surface)));
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+/* The sidebar follows the softer, frameless navigation palette. */
+.sidebar-mark[data-utility-glyph='language'] {
+  --feature-start: #9b9dec;
+  --feature-end: #5966c7;
+  --feature-secondary: #659cc7;
+}
+.sidebar-mark[data-utility-glyph='theme'] {
+  --feature-start: #b197db;
+  --feature-end: #7960b2;
+}
+.sidebar-mark[data-utility-glyph='update'] {
+  --feature-start: #73baa8;
+  --feature-end: #358b80;
+}
+.sidebar-mark[data-utility-glyph='bell'] {
+  --feature-start: #e6ba68;
+  --feature-end: #bd792d;
+}
+.sidebar-mark {
+  display: inline-flex;
+  filter: saturate(0.82);
+}
+.dark .sidebar-mark {
+  filter: saturate(0.8) brightness(1.17);
+}
+.sidebar-mark .feature-mark,
+.feature-mark[data-size='inline'] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.sidebar-mark .feature-mark > svg,
+.feature-mark[data-size='inline'] > svg {
+  width: 100%;
+  height: 100%;
+}
+.feature-mark[data-size='heading'] {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.feature-mark[data-size='heading'] > svg {
+  width: 31px;
+  height: 31px;
+}
+.feature-mark[data-size='empty'] {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 17px;
+}
+.feature-mark[data-size='empty'] > svg {
+  width: 37px;
+  height: 37px;
+}
+@media (max-width: 359px) {
+  .yushu-preference-row button[aria-pressed] .feature-mark[data-size='inline'] {
+    display: none;
+  }
+}

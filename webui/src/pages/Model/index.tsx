@@ -1,3 +1,4 @@
+import FeatureMark from '@/components/common/FeatureMark';
 import WorkspaceGlyph from '@/components/common/WorkspaceGlyph';
 import ThemedSelect from '@/components/common/ThemedSelect';
 import './model-editor.css';
@@ -6,6 +7,7 @@ import { refreshChatModelResources } from '@/hooks/useChatModelResources';
 import {ModelBrandIcon, brandStyle} from '@/components/common/VisualIdentity';
 import ModuleEmblem from '@/components/common/ModuleEmblem';
 import './provider-dialog.css';
+import './model-list.css';
 import { useState, useEffect, useMemo, useCallback, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -865,7 +867,7 @@ function DashboardStrip({
             </button>
           )}
         </div>
-        <div className="text-lg font-bold truncate">
+        <div title={defaultModel?.model_id} className="text-lg font-bold truncate">
           {defaultModel ? defaultModel.model_id : t('dashboard.noDefaultModel')}
         </div>
         {defaultModel && (
@@ -873,7 +875,7 @@ function DashboardStrip({
         )}
       </div>
       <StatCard
-        icon={<WorkspaceGlyph kind="queue" size="xs" />}
+        icon={<FeatureMark kind="fallback" />}
         label={t('dashboard.fallbackModels')}
         value={fallbackCount > 0
           ? t('dashboard.fallbackAvailability', { available: availableFallbackCount, total: fallbackCount })
@@ -883,11 +885,11 @@ function DashboardStrip({
         onClick={onEditFallbacks}
         title={onEditFallbacks ? t('dashboard.editFallbackModels') : undefined}
       />
-      <StatCard icon={<WorkspaceGlyph kind="delegate" size="xs" />} label={t('dashboard.connected')} value={String(connectedCount)} color="green" />
-      <StatCard icon={<WorkspaceGlyph kind="models" size="xs" />} label={t('dashboard.availableModels')} value={String(totalModels)} color="blue" />
+      <StatCard icon={<FeatureMark kind="connected" />} label={t('dashboard.connected')} value={String(connectedCount)} color="green" />
+      <StatCard icon={<FeatureMark kind="available" />} label={t('dashboard.availableModels')} value={String(totalModels)} color="blue" />
       <TokenUsageCard usageStats={usageStats} loading={usageLoading} error={usageLoadError} onRefresh={onRefreshUsage} />
       <StatCard
-        icon={<WorkspaceGlyph kind="coins" size="xs" />}
+        icon={<FeatureMark kind="cost" />}
         label={t('dashboard.totalCost')}
         value={totalCost ?? t('dashboard.noCost')}
         color="amber"
@@ -971,7 +973,7 @@ function ProviderCard({ provider, isSelected, connStatus, onClick, onConfigure }
       } />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className="font-medium text-gray-900 text-sm truncate">{provider.name}</span>
+          <span title={provider.name} className="font-medium text-gray-900 text-sm truncate">{provider.name}</span>
         </div>
         <div className="text-xs mt-0.5">
           {connStatus === 'failed'
@@ -1138,7 +1140,7 @@ function ProviderDetail({
               : provider.configured ? t('detail.addModelHint') : t('detail.configureFirst')}
           />
         ) : (
-          <div className="space-y-1.5">
+          <div className="space-y-2.5">
             {enabledModels.map((model) => {
               return (
                 <ModelCard
@@ -1237,7 +1239,7 @@ function ModelCard({ model, enabled, testStatus, onOpenDetail, onTestModel, onTo
       <div className="flex items-center gap-2 min-w-0">
         <ModelBrandIcon value={`${model.id} ${model.name}`} />
         <div
-          className="flex-1 min-w-0 flex items-center gap-2 flex-wrap cursor-pointer"
+          className="flex-1 min-w-0 flex items-center gap-x-2 gap-y-1 flex-wrap cursor-pointer"
           onClick={(e) => { if (onOpenDetail && !(e.target as HTMLElement).closest('button')) onOpenDetail(); }}
           role={onOpenDetail ? 'button' : undefined}
           tabIndex={onOpenDetail ? 0 : undefined}
@@ -1267,24 +1269,26 @@ function ModelCard({ model, enabled, testStatus, onOpenDetail, onTestModel, onTo
               <AlertCircle className="w-2.5 h-2.5" /> {t('detail.failed')}
             </span>
           )}
-          <span className="text-[11px] text-gray-400 font-mono break-all" title={`${model.provider_id}/${model.id}`}>
-            {model.id}
-          </span>
-          {contextK && <span className="text-[11px] text-gray-500 shrink-0">{contextK}</span>}
-          {pricing && !isPricingFree(pricing) && (
-            <span className="text-[11px] text-gray-500 min-w-0 break-words" title={t('pricing.priceOrder')}>{formatPricingPerMillion(pricing)}</span>
-          )}
-          {pricing && isPricingFree(pricing) && (
-            <span className="text-[11px] text-green-600 font-medium shrink-0">{t('status.free')}</span>
-          )}
-          {enabled && (
-            <span className="flex items-center gap-0.5 shrink-0">
-              {hasTools && <span className="text-slate-600" title={t('form.toolCall')}><Wrench className="w-3 h-3" /></span>}
-              {hasVision && <span className="text-purple-500" title={t('form.vision')}><Eye className="w-3 h-3" /></span>}
-              {hasReasoning && <span className="text-amber-500" title={t('form.reasoning')}><Zap className="w-3 h-3" /></span>}
-              {model.capabilities?.supports_streaming && <span className="text-gray-400" title={t('form.streaming')}><MessageSquare className="w-3 h-3" /></span>}
+          <div className="model-specs flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-[11px] text-gray-400 font-mono break-all" title={`${model.provider_id}/${model.id}`}>
+              {model.id}
             </span>
-          )}
+            {contextK && <span className="text-[11px] text-gray-500 shrink-0">{contextK}</span>}
+            {pricing && !isPricingFree(pricing) && (
+              <span className="text-[11px] text-gray-500 min-w-0 break-words" title={t('pricing.priceOrder')}>{formatPricingPerMillion(pricing)}</span>
+            )}
+            {pricing && isPricingFree(pricing) && (
+              <span className="text-[11px] text-green-600 font-medium shrink-0">{t('status.free')}</span>
+            )}
+            {enabled && (
+              <span className="flex items-center gap-0.5 shrink-0">
+                {hasTools && <span className="text-slate-600" title={t('form.toolCall')}><Wrench className="w-3 h-3" /></span>}
+                {hasVision && <span className="text-purple-500" title={t('form.vision')}><Eye className="w-3 h-3" /></span>}
+                {hasReasoning && <span className="text-amber-500" title={t('form.reasoning')}><Zap className="w-3 h-3" /></span>}
+                {model.capabilities?.supports_streaming && <span className="text-gray-400" title={t('form.streaming')}><MessageSquare className="w-3 h-3" /></span>}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">

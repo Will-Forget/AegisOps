@@ -1,0 +1,9 @@
+{
+  "id": "asset-map",
+  "title": "资产测绘",
+  "route": "/contracts/webui/asset-map",
+  "icon": "Boxes",
+  "enabled": true,
+  "entry": "src/index.tsx",
+  "titleEn": "Asset map"
+}

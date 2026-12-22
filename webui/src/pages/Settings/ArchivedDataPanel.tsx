@@ -1,3 +1,4 @@
+import FeatureMark from '@/components/common/FeatureMark';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, Loader2, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -219,7 +220,7 @@ export default function ArchivedDataPanel() {
           </div>
         ) : sessions.length === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center p-6 text-center text-zinc-500">
-            <ArchiveRestore className="mb-3 h-8 w-8 text-zinc-300 dark:text-zinc-700" />
+            <FeatureMark kind="archive" size="empty" />
             <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">{t('archivedData.empty')}</p>
             <p className="mt-1 text-xs">{t('archivedData.emptyDescription')}</p>
           </div>

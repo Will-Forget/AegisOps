@@ -52,3 +52,14 @@ button:hover>.aegis-utility-glyph{color:#55764e;transform:translateY(-1px)}
 .atlas-simple-welcome{display:grid;place-items:center;width:64px;height:64px;border-radius:20px;border:1px solid #deedcf;background:linear-gradient(135deg,#edf6df,#f7faf5);margin:0 auto 16px}
 .atlas-simple-welcome img{width:42px;height:42px}
 @media(max-width:600px){.aegis-welcome-pair{gap:14px}.aegis-welcome-pair .aegis-welcome-brand{width:64px;height:64px}}
+
+/* One standalone mark for the scene menu and both inventory header layouts. */
+.aegis-module-emblem[data-module-emblem=assetMap] > img { width:100%; height:100%; }
+[data-contract-workspace="asset_map"] :is(.am-brand, .asset-atlas header) .am-logo {
+  width:46px; height:46px; border:0; border-radius:0;
+  background:transparent url('/asset-map-mark.svg') center / contain no-repeat;
+  box-shadow:none;
+}
+[data-contract-workspace="asset_map"] .am-logo > svg { display:none; }
+.dark [data-contract-workspace="asset_map"] .am-logo,
+.dark .aegis-module-emblem[data-module-emblem=assetMap] { filter:brightness(1.22); }

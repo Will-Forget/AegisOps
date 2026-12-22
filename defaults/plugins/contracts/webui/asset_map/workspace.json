@@ -1,0 +1,26 @@
+{
+  "id": "asset_map",
+  "version": "1.0.0",
+  "title": "资产测绘",
+  "titleEn": "Asset map",
+  "icon": "Boxes",
+  "order": 25,
+  "enabled": true,
+  "placement": "sceneWorkspace",
+  "defaultPageId": "asset-map",
+  "sections": [
+    {
+      "id": "overview",
+      "label": "资产目录",
+      "pageIds": [
+        "asset-map"
+      ],
+      "defaultPageId": "asset-map",
+      "query": {},
+      "flat": true,
+      "icon": "Boxes",
+      "contentPadding": "none",
+      "labelEn": "Inventory"
+    }
+  ]
+}

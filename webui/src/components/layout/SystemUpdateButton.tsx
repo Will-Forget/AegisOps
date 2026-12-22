@@ -1,7 +1,9 @@
+import FeatureMark from '@/components/common/FeatureMark';
+import WorkspaceGlyph from '@/components/common/WorkspaceGlyph';
 import UtilityGlyph from '@/components/common/UtilityGlyph';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpCircle, CheckCircle2, Download, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { AuthContext } from '@/contexts/authState';
 import './system-update.css';
 
@@ -80,18 +82,18 @@ export default function SystemUpdateButton({ className }: { className: string })
   return <>
     <button ref={trigger} type="button" title="在线更新" aria-label="在线更新" className={className} onClick={() => setOpen(true)}><UtilityGlyph kind="update" /></button>
     {open && createPortal(<dialog ref={dialog} className="aegis-update-dialog" aria-labelledby="system-update-title" onCancel={e => { e.preventDefault(); close(); }} onClose={close}>
-      <header><span className="update-emblem"><ArrowUpCircle /></span><div><p>AEGISOPS / SYSTEM UPDATE</p><h2 id="system-update-title">在线更新</h2></div><button type="button" aria-label="关闭更新窗口" onClick={close}><X size={20}/></button></header>
+      <header><FeatureMark kind="update" size="heading" /><div><p>AEGISOPS / SYSTEM UPDATE</p><h2 id="system-update-title">在线更新</h2></div><button type="button" aria-label="关闭更新窗口" onClick={close}><WorkspaceGlyph kind="close" size="xs" /></button></header>
       <div className="update-content">
-        <div className="update-version"><div><span>当前版本</span><strong>{status?.current_version || '读取中…'}</strong></div><span className="update-version-arrow">→</span><div><span>GitHub 稳定版</span><strong>{release?.latest_version || '待检查'}</strong></div><button type="button" disabled={checking || busy || acting} onClick={() => void check()}><RefreshCw size={15} className={checking ? 'animate-spin' : ''}/>{checking ? '检查中' : '检查更新'}</button></div>
-        {release && !release.available && !busy && job?.phase !== 'ready' && <div className="update-current"><CheckCircle2 size={18}/>当前版本已是最新版本</div>}
-        <div className="update-protection"><ShieldCheck size={19}/><div><strong>先备份，再更新</strong><p>校验官方更新包，保留账号、密钥、业务数据和自定义插件；新版启动失败会恢复原版本及备份数据。</p></div></div>
+        <div className="update-version"><div><span>当前版本</span><strong>{status?.current_version || '读取中…'}</strong></div><WorkspaceGlyph kind="running" size="xs" /><div><span>GitHub 稳定版</span><strong>{release?.latest_version || '待检查'}</strong></div><button type="button" disabled={checking || busy || acting} onClick={() => void check()}><WorkspaceGlyph kind="refresh" size="xs" className={checking ? 'animate-spin' : ''}/>{checking ? '检查中' : '检查更新'}</button></div>
+        {release && !release.available && !busy && job?.phase !== 'ready' && <div className="update-current"><WorkspaceGlyph kind="check" size="xs" />当前版本已是最新版本</div>}
+        <div className="update-protection"><FeatureMark kind="protection" size="inline" /><div><strong>先备份，再更新</strong><p>校验官方更新包，保留账号、密钥、业务数据和自定义插件；新版启动失败会恢复原版本及备份数据。</p></div></div>
         {release?.notes && <section className="update-notes"><h3>版本说明</h3><div>{release.notes.replace(/^SHA256 .+$/gm, '').trim()}</div></section>}
         {status?.reason && <p className="update-mode-note">{status.reason}</p>}
         {job && job.phase !== 'idle' && <section className="update-job" role="status"><div>{busy && <Loader2 size={16} className="animate-spin"/>}<strong>{job.message}</strong><span>{job.progress !== undefined && busy ? `${job.progress}%` : ''}</span></div>{busy && <progress max={100} value={job.progress || 0}/>} {job.backup && <p>备份位置：{job.backup}</p>}</section>}
         {confirm && <div className="update-confirm"><strong>安装期间服务会短暂中断</strong><p>请等待正在运行的会话和应急调查结束，并保持启动器运行。系统将先备份数据，再安装并自动重启。</p><div><button type="button" onClick={() => setConfirm(false)}>暂不安装</button><button type="button" className="update-primary" disabled={acting} onClick={() => void action('apply')}>确认备份并安装</button></div></div>}
         {error && <p className="update-error" role="alert">{error}</p>}
       </div>
-      <footer><a href={release?.release_url || 'https://github.com/knot07/AegisOps/releases/latest'} target="_blank" rel="noreferrer"><ExternalLink size={14}/>GitHub 发行版</a><div>{job?.phase === 'completed' && <button type="button" className="update-primary" onClick={() => window.location.reload()}>刷新使用新版</button>}{job?.phase === 'ready' && status?.can_install && !confirm && <button type="button" className="update-primary" onClick={() => setConfirm(true)}>备份并安装</button>}{release?.available && !busy && job?.phase !== 'ready' && status?.can_install && <button type="button" className="update-primary" disabled={acting || checking} onClick={() => void action('stage')}><Download size={15}/>下载并校验</button>}<button type="button" onClick={close}>关闭</button></div></footer>
+      <footer><a href={release?.release_url || 'https://github.com/knot07/AegisOps/releases/latest'} target="_blank" rel="noreferrer"><img className="update-github" src="/vendor-logos/github.svg" alt="" />GitHub 发行版</a><div>{job?.phase === 'completed' && <button type="button" className="update-primary" onClick={() => window.location.reload()}>刷新使用新版</button>}{job?.phase === 'ready' && status?.can_install && !confirm && <button type="button" className="update-primary" onClick={() => setConfirm(true)}>备份并安装</button>}{release?.available && !busy && job?.phase !== 'ready' && status?.can_install && <button type="button" className="update-primary" disabled={acting || checking} onClick={() => void action('stage')}><WorkspaceGlyph kind="download" size="xs" />下载并校验</button>}<button type="button" onClick={close}>关闭</button></div></footer>
     </dialog>, document.body)}
   </>;
 }

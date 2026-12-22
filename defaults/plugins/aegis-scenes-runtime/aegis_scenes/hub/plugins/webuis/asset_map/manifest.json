@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "hub.plugin.v1",
+  "id": "asset_map",
+  "type": "webui",
+  "name": "资产测绘",
+  "nameCn": "资产测绘",
+  "description": "Review registered assets by department, importance and open work.",
+  "descriptionCn": "按部门、重要程度和待办状态查看已登记资产。依赖漏洞运营资产目录。",
+  "version": "1.0.0",
+  "author": "AegisOps",
+  "license": "MIT",
+  "homepage": "",
+  "category": "workflow-automation",
+  "tags": [
+    "inventory"
+  ],
+  "useCases": [
+    "security-reporting"
+  ],
+  "domains": [
+    "security-ops"
+  ],
+  "capabilities": [
+    "workflow"
+  ],
+  "trust": "community",
+  "source": {
+    "kind": "bundled",
+    "path": "plugins/webuis/asset_map"
+  },
+  "compatibility": {
+    "aegisops": ">=0.8.0",
+    "os": [
+      "darwin",
+      "linux",
+      "windows"
+    ]
+  },
+  "dependencies": {
+    "skills": [],
+    "tools": [],
+    "python": [],
+    "external": []
+  },
+  "permissions": {
+    "tools": [],
+    "network": false,
+    "shell": false,
+    "filesystem": "read-write"
+  },
+  "risk": {
+    "level": "medium",
+    "reasons": []
+  },
+  "entrypoints": [
+    "workspace.json"
+  ],
+  "components": [],
+  "checksums": {}
+}

@@ -1068,7 +1068,7 @@ export default function Page() {
  .review-sync-chip{background:#f0f6e9!important;border-color:#dfe9d3!important;color:#6a844b!important;font-size:12px!important;font-weight:600;min-height:34px!important;border-radius:8px!important}
  .review-time-chip{background:#f5f7f7!important;border-color:#e4e9e9!important;color:#7c898f!important;font-size:12px!important;font-weight:500;font-variant-numeric:tabular-nums;min-height:34px!important;border-radius:8px!important}
  [data-tdp-stat]{min-height:48px!important;background:linear-gradient(115deg,#f2f7ec,#fff)!important;border-color:#e1ead9!important;border-radius:10px!important;box-shadow:none!important;padding:9px 13px!important}
- [data-tdp-stat]>span:first-child{background:#e8f2dc!important;color:#6a9142!important;border-radius:9px!important;width:30px!important;height:30px!important}
+ [data-tdp-stat]>[data-review-mark]{flex:none}
  [data-tdp-stat]>span:last-child>span{color:#4f5e57!important;font-size:13px!important;font-weight:600!important;line-height:1.4!important}
  [data-tdp-stat] small{color:#839087!important;font-size:12px!important;font-weight:400!important;line-height:1.5!important}
 
@@ -1243,7 +1243,20 @@ const primaryButton = { minHeight: 36, display: 'inline-flex', alignItems: 'cent
 const secondaryButton = { minHeight: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: C.panel, color: C.textMid, border: `1px solid ${C.borderLight}`, borderRadius: 8, padding: '0 13px', cursor: 'pointer', fontSize: 13, fontWeight: 600, boxShadow: '0 1px 2px rgba(46,58,62,.04), inset 0 1px 0 rgba(255,255,255,.12)' } as const;
 function MiniStat({ icon, label, value }: { icon: string; label: string; value: string }) {
   return <div data-tdp-stat style={{ minHeight:44,display:'inline-flex',alignItems:'center',gap:10,padding:'7px 12px',borderRadius:12,border:`1px solid ${C.border}`,background:C.panel,color:C.textMid }}>
-    <span style={{width:28,height:28,display:'grid',placeItems:'center',borderRadius:9,background:C.greenDark,color:C.greenLight}}><Icon name={icon} size={15}/></span>
+    <span aria-hidden="true" data-review-mark={icon} style={{width:30,height:30,display:'grid',placeItems:'center',borderRadius:9,flexShrink:0,background:icon==='bot'?'#955cff1a':'#249eff1a'}}>
+      <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
+        {icon === 'bot' ? <>
+          <path fill="#a577ff" d="M11 3h2v5h-2zM0 11h4v6H0zm20 0h4v6h-4z"/>
+          <circle cx="12" cy="3" r="2.5" fill="#a577ff"/>
+          <rect x="2" y="6" width="20" height="16" rx="7" fill="#8253ef"/>
+          <path d="M8 12v3m8-3v3" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+        </> : <>
+          <path fill="#2476ee" d="M12 1 22 5v6q0 8-10 12Q2 19 2 11V5Z"/>
+          <path fill="#32bbff" d="M12 1v22Q2 19 2 11V5Z"/>
+          <path d="m7 11 3 3 6-6" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+        </>}
+      </svg>
+    </span>
     <span style={{display:'grid',gap:3,lineHeight:1.25}}><span style={{color:C.textMid,fontSize:12,fontWeight:500}}>{label}</span><small style={{color:C.textDim,fontSize:11,whiteSpace:'nowrap'}}>{value}</small></span>
   </div>;
 }

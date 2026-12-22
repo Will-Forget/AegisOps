@@ -229,6 +229,28 @@ async def fetch_avd_rows(client,path,risk):
 
 
 async def collect_avd(client):
+    # The current AVD homepage uses the public JSON listing instead of table rows.
+    records = {}
+    for page in (1, 2):
+        try:
+            data = (await fetch_json(client, f'https://avd.aliyun.com/api/v1/vulns/high-risk?page={page}&size=20'))['data']
+            for item in data['items']:
+                key = str(item['avd_id'])
+                if not re.fullmatch(r'AVD-\d{4}-\d+', key):
+                    continue
+                title = item.get('title_cn') or item.get('display_title') or item.get('title_en')
+                risk = {'important':'high', 'moderate':'medium'}.get(item.get('severity'),item.get('severity'))
+                records[key] = row('aliyun','/detail?id='+key,title,item['release_time'],title,
+                                   'https://avd.aliyun.com/vuln/'+key,risk,item.get('cve_id') or '')
+            if not records: raise ValueError('阿里云高危列表为空')
+            if page >= (data.get('total_pages') or 2): break
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            if records: raise PartialCollection(list(records.values()),exc) from exc
+            return await collect_avd_legacy(client)
+    return list(records.values())
+
+
+async def collect_avd_legacy(client):
     page_rows={}
     for page in range(1,3):
         try:
@@ -248,17 +270,50 @@ async def collect_avd(client):
     return list(page_rows.values())
 
 
+async def collect_threatbook(client):
+    # Public bulletins and editorial reports have independent publication dates.
+    items = {}
+    errors = []
+    try:
+        for page in range(1, 7):
+            data = await fetch_json(client, f'https://x.threatbook.com/v5/node/vul_module/notice/next?page={page}&pageSize=10')
+            rows = parse_json('threatbook', data)
+            if not rows and page == 1: raise ValueError('漏洞通告为空')
+            items.update((x['key'], x) for x in rows)
+            if len(rows) < 10: break
+            await asyncio.sleep(1)
+    except Exception as exc:
+        errors.append('漏洞通告：'+error_message(exc))
+    try:
+        reports = 0
+        for page in range(1, 4):
+            data = await fetch_json(client, f'https://x.threatbook.com/v5/node/community/infoFlow/page?classify=all&page={page}&pageSize=10')
+            for entry in data['data']:
+                author = entry.get('userInfo') or {}
+                if str(author.get('officialMark')) != '1' or author.get('userName') != '微步情报局': continue
+                article = entry['articleInfo']
+                article_id = str(article['threatId'])
+                if not re.fullmatch(r'[1-9][0-9]{0,15}', article_id) or not article.get('title'): continue
+                date = datetime.fromtimestamp(int(article['ctime'])/1000, CHINA_TZ).strftime('%Y-%m-%d %H:%M:%S')
+                info = '作者：微步情报局\n\n'+plain(article.get('content'))[:500]+'\n\n全文请查看微步原文。'
+                item = row('threatbook','article:'+article_id,plain(article['title']),date,info,THREATBOOK_ARTICLE_URL+article_id)
+                item['cve'] = ''
+                items[item['key']] = item
+                reports += 1
+            if len(data['data']) < 10: break
+        if not reports: raise ValueError('未取得微步情报局文章')
+    except Exception as exc:
+        errors.append('官方文章：'+error_message(exc))
+    if errors:
+        problem = ValueError('；'.join(errors))
+        if not items: raise problem
+        raise PartialCollection(list(items.values()),problem,'feed')
+    return list(items.values())
+
+
 async def collect_one(client,source):
  out=[]
- if source=='threatbook':
-  for page in range(1,7):
-   try:
-    d=await fetch_json(client,f'https://x.threatbook.com/v5/node/vul_module/notice/next?page={page}&pageSize=10');rows=parse_json(source,d);out+=rows
-   except Exception as exc:
-    if out:raise PartialCollection(list({v['key']:v for v in out}.values()),exc) from exc
-    raise
-   if len(rows)<10:break
-   await asyncio.sleep(1)
+ if source=='threatbook':out=await collect_threatbook(client)
  elif source=='chaitin':
   for offset in range(0,60,15):
    try:
@@ -297,7 +352,7 @@ async def collect_all(transport=None):
      async with asyncio.timeout(100):rows=await collect_one(client,source)
      return source,rows,{'ok':True,'count':len(rows),'attempted':at,'last_success':datetime.now(timezone.utc).isoformat(),'error':''}
     except PartialCollection as exc:
-     note='已采集官网最新漏洞；高危列表尚未完整采集：' if exc.mode=='homepage' else '部分分页未更新：'
+     note='已采集官网最新漏洞；高危列表尚未完整采集：' if exc.mode=='homepage' else '部分栏目未更新：' if exc.mode=='feed' else '部分分页未更新：'
      return source,exc.rows,{'ok':True,'partial':True,'mode':exc.mode,'count':len(exc.rows),'attempted':at,'last_success':datetime.now(timezone.utc).isoformat(),'error':note+error_message(exc.error)}
     except Exception as exc:return source,[],{'ok':False,'count':0,'attempted':at,'error':error_message(exc)}
   results=await asyncio.gather(*(run(source) for source in SOURCES))

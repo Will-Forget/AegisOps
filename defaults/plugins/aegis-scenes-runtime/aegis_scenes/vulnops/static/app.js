@@ -186,12 +186,12 @@ async function render(){
  }catch(e){if(token===loadVersion&&$('#content')){observeTrendReveal(null);$('#content').innerHTML=empty('加载失败',e.message,btn('重新加载','refresh',true));}}
 }
 const overviewMetricArt = {
- shield:'<path class="metric-emblem-fill" d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6Z"/><path d="M9 9h6m-6 3h6m-6 3h3"/>',
- alert:'<path class="metric-emblem-fill" d="M10.5 4.8a1.7 1.7 0 0 1 3 0l7 13a1.6 1.6 0 0 1-1.4 2.3H4.9a1.6 1.6 0 0 1-1.4-2.3Z"/><path d="M12 9v4m0 3.5h.05"/>',
- clock:'<circle class="metric-emblem-fill" cx="11" cy="12" r="7.5"/><path d="M11 7.8v4.6l2.6 1.7m6.4-7v4.5m0 3h.05"/>',
- check:'<path class="metric-emblem-fill" d="M7 5.5h10a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2Z"/><rect class="metric-emblem-fill" x="9" y="3" width="6" height="5" rx="1.4"/><path d="m8.5 14 2.4 2.5 4.6-5"/>',
+ shield:'<path fill="#2476ee" d="M12 1 22 5v6q0 8-10 12Q2 19 2 11V5Z"/><path fill="#32bbff" d="M12 1v22Q2 19 2 11V5Z"/><path d="M8 8h8m-8 4h8m-8 4h4"/>',
+ alert:'<path fill="#f13952" d="M10 3q2-3 4 0l9 16q1 3-2 3H3q-3 0-2-3Z"/><path fill="#ff7154" d="M10 3q1-1.5 2-1.5V22H3q-3 0-2-3Z"/><path d="M12 9v5m0 4v.1"/>',
+ clock:'<circle cx="12" cy="12" r="11" fill="#ff9c15"/><path fill="#eb6e0a" d="M12 1a11 11 0 0 1 9.53 16.5L12 12Z"/><path d="M12 6v6l5 3"/>',
+ check:'<rect x="3" y="3" width="18" height="20" rx="4" fill="#00a581"/><rect x="8" y="1" width="8" height="6" rx="2" fill="#32d6b0"/><path d="m8 14 3 3 5-6"/>',
 };
-function overviewMetricIcon(kind){return `<span class="metric-emblem" data-metric-icon="${kind}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--metric-ink)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">${overviewMetricArt[kind]}</svg></span>`;}
+function overviewMetricIcon(kind){return `<span class="metric-emblem" data-metric-icon="${kind}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false">${overviewMetricArt[kind]}</svg></span>`;}
 function metric(label,value,foot,ic,go,featured=false){return `<button class="metric ${featured?'featured':''}" data-go="${go}"><div class="metric-label">${label}${overviewMetricIcon(ic)}</div><div class="metric-value">${value}<span>${sceneEnglish()?"items":"项"}</span></div><div class="metric-foot">${foot}</div></button>`;}
 function trendChart(trend, range){
  const max=Math.max(2,Math.ceil(Math.max(0,...trend.flatMap(d=>[d.new,d.closed]))/2)*2);

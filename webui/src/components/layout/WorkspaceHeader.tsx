@@ -1,3 +1,4 @@
+import FeatureMark from '@/components/common/FeatureMark';
 import ThemeSkinPicker from '@/components/common/ThemeSkinPicker';
 import UtilityGlyph from '@/components/common/UtilityGlyph';
 import SystemUpdateButton from "./SystemUpdateButton";
@@ -6,7 +7,6 @@ import { ThemeContext, type ThemeMode } from '@/contexts/ThemeContext';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  Bell,
   ListTodo,
   Languages,
   Monitor,
@@ -159,7 +159,7 @@ export default function WorkspaceHeader({
                   }}
                   className={MENU_ITEM_CLASS}
                 >
-                  <Bell className="h-4 w-4 shrink-0 self-start text-ui-secondary" />
+                  <FeatureMark kind="bell" size="inline" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{notification.title}</span>
                     {notification.summary && (
@@ -169,7 +169,7 @@ export default function WorkspaceHeader({
                 </button>
               ))}
               {!hasUnread && (
-                <div className="yushu-notifications-empty"><Bell aria-hidden="true" /><p>{t('noNotifications')}</p><span>{i18n.language.startsWith('zh') ? '任务动态与系统消息将在这里显示' : 'Task activity and system messages appear here'}</span></div>
+                <div className="yushu-notifications-empty"><FeatureMark kind="bell" size="empty" /><p>{t('noNotifications')}</p><span>{i18n.language.startsWith('zh') ? '任务动态与系统消息将在这里显示' : 'Task activity and system messages appear here'}</span></div>
               )}
             </>
           )}

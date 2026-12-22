@@ -1,0 +1,372 @@
+.skill-market,
+.market-confirm {
+  margin: auto;
+  color: rgb(var(--ui-text));
+  background: rgb(var(--ui-surface));
+  border: 1px solid rgb(var(--ui-border));
+  border-radius: 20px;
+  box-shadow: 0 24px 90px #09182e40;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.skill-market {
+  --hub: #c92f26;
+  --wash: color-mix(in srgb, var(--hub) 9%, rgb(var(--ui-surface)));
+  width: min(1190px, 96vw);
+  height: min(90dvh, 950px);
+  padding: 0;
+  overflow: hidden;
+}
+.skill-market[data-vendor='360'] {
+  --hub: #007d63;
+}
+.dark .skill-market {
+  --hub: #ff877b;
+}
+.dark .skill-market[data-vendor='360'] {
+  --hub: #47deab;
+}
+.skill-market[open] {
+  display: flex;
+  flex-direction: column;
+}
+.skill-market::backdrop,
+.market-confirm::backdrop {
+  background: #07152964;
+  backdrop-filter: blur(4px);
+}
+.skill-market :is(header, nav, footer, .market-line, .market-controls, .market-banner) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.skill-market :is(button, a, .market-controls label) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 550;
+}
+.skill-market button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.skill-market button:focus-visible,
+.market-controls label:focus-within {
+  outline: 2px solid var(--hub);
+  outline-offset: 2px;
+}
+.skill-market button:is([aria-pressed='true'], :hover:not(:disabled)),
+.skill-market a:hover {
+  color: var(--hub);
+  background: var(--wash);
+}
+.skill-market > header {
+  padding: 12px 22px;
+  border-bottom: 1px solid rgb(var(--ui-border));
+}
+.skill-market header nav {
+  justify-content: start;
+  flex-wrap: wrap;
+}
+.market-body {
+  padding: 22px 30px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgb(var(--ui-subtle));
+  flex: 1;
+  min-height: 0;
+}
+.market-banner {
+  border: 1px solid color-mix(in srgb, var(--hub) 14%, transparent);
+  background:
+    radial-gradient(ellipse at right top, var(--wash), transparent 70%),
+    linear-gradient(115deg, var(--wash), rgb(var(--ui-surface)));
+  border-radius: 16px;
+  padding: 20px 24px;
+  color: var(--hub);
+}
+.market-banner h2,
+.market-confirm h3 {
+  font-size: 24px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: rgb(var(--ui-text));
+}
+.market-banner small {
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.market-controls {
+  margin: 18px 0 12px;
+}
+.market-controls label {
+  flex: 1;
+  min-width: 0;
+  background: rgb(var(--ui-surface));
+  border: 1px solid rgb(var(--ui-border));
+  color: var(--hub);
+}
+.market-controls input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  color: rgb(var(--ui-text));
+  outline: none !important;
+  border: 0;
+  box-shadow: none;
+  padding: 4px 8px;
+  font-weight: 400;
+}
+.skill-market .market-cats {
+  justify-content: start;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.market-cats button {
+  font-size: 13px;
+}
+.market-note,
+.market-confirm p {
+  color: rgb(var(--ui-secondary));
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.market-note {
+  font-size: 12px;
+}
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+  gap: 14px;
+}
+.market-grid article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+  background: rgb(var(--ui-surface));
+  border: 1px solid rgb(var(--ui-border));
+  padding: 18px 18px 0;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.market-grid article:hover {
+  border-color: color-mix(in srgb, var(--hub) 55%, transparent);
+}
+.market-line b {
+  font-size: 16px;
+}
+.market-line small,
+.market-tags span {
+  padding: 3px 7px;
+  font-size: 11px;
+  border-radius: 7px;
+  background: var(--wash);
+  color: var(--hub);
+  flex: none;
+}
+.market-line small[data-risk='true'] {
+  background: #e792171f;
+  color: #b45909;
+}
+.dark .market-line small[data-risk='true'] {
+  color: #ffd080;
+}
+.market-grid article > small,
+.market-confirm small {
+  color: rgb(var(--ui-muted));
+  font-size: 12px;
+}
+.market-grid article > small,
+.market-line b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.market-grid article p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  line-height: 1.6;
+  font-size: 13px;
+  color: rgb(var(--ui-secondary));
+  min-height: 4.8em;
+}
+.market-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.market-tags span {
+  background: rgb(var(--ui-subtle));
+  color: rgb(var(--ui-secondary));
+  max-width: 100%;
+}
+.market-grid footer {
+  margin: auto -18px 0;
+  background: linear-gradient(100deg, transparent, var(--wash));
+  padding: 7px 16px;
+  border-top: 1px solid rgb(var(--ui-border));
+  color: rgb(var(--ui-muted));
+  font-size: 12px;
+}
+.market-grid footer button {
+  color: var(--hub);
+  font-size: 13px;
+}
+.skill-market .market-pages {
+  justify-content: center;
+  margin: 18px 0;
+}
+.market-confirm {
+  width: min(480px, 90vw);
+  padding: 24px;
+}
+.market-confirm h3 {
+  font-size: 20px;
+}
+.market-confirm p svg {
+  display: inline;
+  color: var(--hub);
+}
+.skill-market .market-confirm footer {
+  justify-content: end;
+}
+.skill-market .market-primary,
+.skill-market [role='status'],
+.skill-market [role='alert'] {
+  background: var(--wash);
+  color: var(--hub);
+  padding: 12px;
+  border-radius: 10px;
+}
+@media (max-width: 640px) {
+  .market-body {
+    padding: 12px;
+  }
+  .skill-market > header {
+    padding: 8px;
+  }
+  .skill-market header nav {
+    gap: 2px;
+  }
+  .skill-market header button,
+  .market-banner a {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .market-banner {
+    padding: 12px;
+  }
+  .market-banner h2 {
+    font-size: 18px;
+  }
+  .market-banner small {
+    letter-spacing: 0;
+  }
+  .skill-market header svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+.skill-market[data-vendor='ali'] {
+  --hub: #bd5005;
+}
+.skill-market[data-vendor='tencent'] {
+  --hub: #1361d4;
+}
+.dark .skill-market[data-vendor='ali'] {
+  --hub: #ffad61;
+}
+.dark .skill-market[data-vendor='tencent'] {
+  --hub: #77b6ff;
+}
+.skill-market .market-banner a {
+  background: rgb(var(--ui-surface));
+  border: 1px solid color-mix(in srgb, var(--hub) 27%, transparent);
+}
+.market-grid article {
+  --card-wash: color-mix(in srgb, var(--card-hue) 8%, rgb(var(--ui-surface)));
+  background: radial-gradient(ellipse at left top, var(--card-wash), transparent 75%), rgb(var(--ui-surface));
+  border-color: color-mix(in srgb, var(--card-hue) 17%, rgb(var(--ui-border)));
+}
+.market-grid article:hover {
+  border-color: var(--card-hue);
+}
+.market-grid article footer {
+  background: linear-gradient(110deg, transparent, var(--card-wash));
+}
+.market-grid article .market-line {
+  justify-content: flex-start;
+  gap: 9px;
+}
+.market-line small {
+  margin-inline-start: auto;
+}
+.market-line b {
+  min-width: 0;
+}
+.skill-emblem {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  vertical-align: middle;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--card-hue) 75%, white), var(--card-hue) 70%);
+  color: white;
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--card-hue) 17%, transparent);
+}
+.skill-emblem strong {
+  font-size: 15px;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+}
+.skill-emblem:has(img) {
+  background: white;
+  border: 1px solid color-mix(in srgb, var(--card-hue) 22%, white);
+}
+.skill-emblem img {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
+.market-confirm h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.skill-market header nav {
+  gap: 4px;
+}
+.market-banner h2 {
+  font-size: clamp(17px, 2vw, 24px);
+}
+@media (max-width: 720px) {
+  .skill-market header nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1;
+  }
+  .skill-market header nav button {
+    justify-content: start;
+    min-width: 0;
+  }
+  .skill-market > header {
+    gap: 2px;
+  }
+  .market-banner a {
+    flex: none;
+  }
+  .market-banner small {
+    font-size: 10px;
+  }
+}

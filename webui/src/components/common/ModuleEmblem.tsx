@@ -32,11 +32,16 @@ const designs: Record<string, { color: string; light: string; art: ReactNode }> 
 };
 
 export function sceneEmblemKind(id: string): string {
-  return ({agent:'atlas',tdp_ai:'review',vuln_ops:'vulnops',incident_response:'incident',threat_intelligence:'intelligence'} as Record<string,string>)[id] || 'scenes';
+  return ({agent:'atlas',tdp_ai:'review',asset_map:'assetMap',vuln_ops:'vulnops',incident_response:'incident',threat_intelligence:'intelligence'} as Record<string,string>)[id] || 'scenes';
 }
 
 export default function ModuleEmblem({ kind, size = 'page' }: { kind: string; size?: 'page' | 'nav' | 'hero' }) {
   const id = useId().replace(/:/g, '');
+  if (kind === 'assetMap') {
+    return <span className={`aegis-module-emblem aegis-emblem-${size}`} data-module-emblem={kind} aria-hidden="true">
+      <img src="/asset-map-mark.svg" alt="" />
+    </span>;
+  }
   const d = designs[kind] || designs.scenes;
   return <span className={`aegis-module-emblem aegis-emblem-${size}`} data-module-emblem={kind} style={{ '--emblem-color': d.color } as CSSProperties} aria-hidden="true">
     <svg viewBox="0 0 64 64" fill={`url(#${id})`} xmlns="http://www.w3.org/2000/svg">

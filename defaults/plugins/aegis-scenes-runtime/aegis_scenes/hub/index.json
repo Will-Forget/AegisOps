@@ -152,6 +152,44 @@
       "trust": "community",
       "riskLevel": "medium",
       "manifestPath": "plugins/components/threat-intelligence-scene/manifest.json"
+    },
+    {
+      "id": "asset-map-scene",
+      "type": "component",
+      "name": "资产测绘",
+      "nameCn": "资产测绘",
+      "description": "Review registered assets by department, importance and open work.",
+      "descriptionCn": "按部门、重要程度和待办状态查看已登记资产。依赖漏洞运营资产目录。",
+      "version": "1.0.0",
+      "category": "workflow-automation",
+      "tags": [
+        "inventory"
+      ],
+      "useCases": [
+        "security-reporting"
+      ],
+      "trust": "community",
+      "riskLevel": "medium",
+      "manifestPath": "plugins/components/asset-map-scene/manifest.json"
+    },
+    {
+      "id": "asset_map",
+      "type": "webui",
+      "name": "资产测绘",
+      "nameCn": "资产测绘",
+      "description": "Review registered assets by department, importance and open work.",
+      "descriptionCn": "按部门、重要程度和待办状态查看已登记资产。依赖漏洞运营资产目录。",
+      "version": "1.0.0",
+      "category": "workflow-automation",
+      "tags": [
+        "inventory"
+      ],
+      "useCases": [
+        "security-reporting"
+      ],
+      "trust": "community",
+      "riskLevel": "medium",
+      "manifestPath": "plugins/webuis/asset_map/manifest.json"
     }
   ]
 }

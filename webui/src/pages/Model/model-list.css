@@ -1,0 +1,122 @@
+/* Keep the same baseline for numeric metrics and text-based cards. */
+:is(.aegis-model-overview, .aegis-provider-card, .aegis-model-row) {
+  --model-secondary: color-mix(in srgb, rgb(var(--ui-muted)) 68%, rgb(var(--ui-text)));
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.aegis-model-overview > :is(div, button) > :first-child .text-xs,
+.aegis-model-overview > button > span:first-child {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--model-secondary);
+}
+.aegis-model-overview > :is(div, button) > :nth-child(2):is(div, span) {
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ui-text));
+}
+.aegis-model-overview > div:is(:first-child, :nth-child(2)) > div:nth-child(2) {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.aegis-model-overview > div.aegis-default-model-brand:first-child > div:nth-child(2) {
+  font-size: 15px;
+}
+.aegis-model-overview > div.aegis-default-model-brand:first-child > div:nth-child(3),
+.aegis-model-overview > button > span:nth-child(3) {
+  font-size: 12px;
+  line-height: 17px;
+  margin-top: 3px;
+  color: var(--model-secondary);
+  opacity: 1;
+}
+.aegis-provider-card .text-sm.truncate { font-size: 13px; font-weight: 600; }
+.aegis-provider-card div.text-xs { font-size: 12px; }
+.aegis-model-row .model-specs > span {
+  font-size: 12px;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+}
+.aegis-model-row .model-specs > :is(.text-gray-400, .text-gray-500) {
+  color: var(--model-secondary);
+}
+.aegis-model-row .model-specs .font-mono {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: -0.015em;
+}
+.aegis-model-row span.inline-flex.shrink-0 { font-size: 11px; font-weight: 500; }
+.aegis-model-overview .feature-mark,
+.aegis-model-overview .aegis-model-brand-icon.is-small {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.aegis-model-overview > :is(div, button) > :first-child .feature-mark svg {
+  width: 22px;
+  height: 22px;
+}
+.aegis-model-overview > :is(div, button) > :first-child {
+  min-height: 32px;
+  color: var(--model-secondary);
+}
+.aegis-model-overview > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.aegis-model-overview > button > :nth-child(2) {
+  margin-top: 8px;
+}
+.aegis-model-row.aegis-model-branded {
+  min-height: 76px;
+  padding: 14px 18px;
+  border-radius: 13px;
+}
+.aegis-model-row.aegis-model-branded > div:first-child {
+  gap: 13px;
+  min-height: 42px;
+}
+.aegis-model-row.aegis-model-branded .aegis-model-brand-icon {
+  width: 40px;
+  height: 40px;
+  padding: 7px;
+  border-radius: 12px;
+}
+.aegis-model-row h4.font-medium {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  color: rgb(var(--ui-text));
+  overflow-wrap: anywhere;
+}
+.aegis-model-row button {
+  padding: 7px;
+  border-radius: 8px;
+}
+@media (max-width: 1280px) {
+  .aegis-model-overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .aegis-model-row.aegis-model-branded {
+    padding: 13px 12px;
+    min-height: 70px;
+  }
+}
+@media (max-width: 640px) {
+  .aegis-model-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aegis-model-row.aegis-model-branded > div:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+  .aegis-model-row > div:first-child > div:last-child {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
