@@ -6,7 +6,7 @@
 
 ### 让情报关联资产，让告警进入处置，让结论回到证据。
 
-一套连接模型、智能体、工作流与安全运营场景的开源工作台。
+一套连接模型、智能体、工作流与五个安全运营场景的开源工作台。
 
 **AegisOps 是基于 [Flocks（AgentFlocks/flocks）](https://github.com/AgentFlocks/flocks) 的独立二次开发项目，不是 Flocks 官方发行版。** 感谢 Flocks 项目及其贡献者；本仓库保留上游 [Apache License 2.0](LICENSE.txt)。
 
@@ -22,7 +22,7 @@
 
 https://github.com/user-attachments/assets/5eb67043-25b8-4cc0-8007-a2400ffd946b
 
-41 秒动态演示：登录与首页、Atlas Worker、工作流节点诊断、应急响应和漏洞运营。
+41 秒动态演示：登录与首页、Atlas Worker、工作流节点诊断、应急响应和漏洞运营（视频录制于早前版本，新增的资产测绘与在线技能市场见下方[页面导览](#页面导览)）。
 
 ![AegisOps 工作台首页](docs/images/2026.12.22/dashboard.png)
 
@@ -52,7 +52,7 @@ https://github.com/user-attachments/assets/5eb67043-25b8-4cc0-8007-a2400ffd946b
 
 此前版本已包含威胁情报官方直采、Atlas 资产核查、Solar 辅助取证及按需安装 REA，详见[上一版更新](docs/CHANGELOG-2026.11.18.md)。
 
-## 四个工作空间，贯通日常运营
+## 五个工作空间，贯通日常运营
 
 ```mermaid
 flowchart LR
@@ -64,6 +64,7 @@ flowchart LR
     G --> D
     C --> H[证据报告与复核]
     D --> I[分派、整改、复测、归档]
+    K[网络资产测绘] -->|命中资产同步入库| D
     J[Atlas / 模型 / 工具 / 技能 / 知识 / 工作流] -.-> C
     J -.-> F
 ```
@@ -75,6 +76,10 @@ flowchart LR
 ### 漏洞运营
 
 统一资产目录与漏洞台账，支持搜索、编辑、删除、资产关联、整改分派、提交复测和历史归档。管理员同样可以完成复测。资产拓扑与趋势帮助查看业务关联，Atlas 可协作整理录入资料。
+
+### 资产测绘
+
+网络空间资产测绘工作台，聚合 360 Quake、ZoomEye、FOFA、Shodan 与鹰图 Hunter 五个引擎。可逐个开关引擎，并按引擎单独配置 API Key、Base URL、返回字段模板与专属选项；不想记查询语法时，用自然语言描述需求，由 AI 解析为可继续编辑的引擎语法。结果按来源引擎、国家或地区与服务端口统计，支持跨引擎合并去重、本地缓存与 CSV / JSON 导出；命中的资产可逐条或批量同步到本地资产库。各引擎的 API Key 与可用额度由使用者自行申请，发行包不内置密钥。
 
 ### 应急响应
 
