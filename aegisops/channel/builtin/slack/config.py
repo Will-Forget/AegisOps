@@ -6,7 +6,7 @@ import re
 from typing import Any, Optional
 
 
-_TARGET_PREFIX_RE = re.compile(r"^(?:slack|channel|dm|user):", re.IGNORECASE)
+_TARGET_PREFIX_RE = re.compile(r"(?:slack|channel|dm|user):\s*", re.IGNORECASE)
 
 
 def coerce_str(value: Any) -> str:
@@ -32,13 +32,12 @@ def coerce_bool(value: Any, default: bool = False) -> bool:
 
 
 def strip_target_prefix(raw: str) -> str:
+    # Advance on one buffer: copying the remaining suffix per prefix is quadratic.
     value = raw.strip()
-    while value:
-        next_value = _TARGET_PREFIX_RE.sub("", value, count=1).strip()
-        if next_value == value:
-            return value
-        value = next_value
-    return value
+    pos = 0
+    while match := _TARGET_PREFIX_RE.match(value, pos):
+        pos = match.end()
+    return value[pos:]
 
 
 def resolve_bot_token(config: dict[str, Any]) -> str:

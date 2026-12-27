@@ -38,7 +38,7 @@ DRAIN_RETRY_INTERVAL_S: float = 3.0
 # ---------------------------------------------------------------------------
 # Compiled patterns
 # ---------------------------------------------------------------------------
-_TARGET_PREFIX_RE = re.compile(r"^(?:telegram|tg|user|group):", re.IGNORECASE)
+_TARGET_PREFIX_RE = re.compile(r"(?:telegram|tg|user|group):\s*", re.IGNORECASE)
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{5,}$")
 _COMMAND_RE = re.compile(
     r"^/(?P<command>[A-Za-z0-9_]+)(?:@(?P<username>[A-Za-z0-9_]+))?(?P<rest>(?:\s+.*)?)$"
@@ -84,13 +84,12 @@ def clean_bot_username(raw: Any) -> Optional[str]:
 # ---------------------------------------------------------------------------
 
 def strip_target_prefixes(raw: str) -> str:
+    # Advance on one buffer: copying the remaining suffix per prefix is quadratic.
     value = raw.strip()
-    while value:
-        next_value = _TARGET_PREFIX_RE.sub("", value, count=1).strip()
-        if next_value == value:
-            return value
-        value = next_value
-    return value
+    pos = 0
+    while match := _TARGET_PREFIX_RE.match(value, pos):
+        pos = match.end()
+    return value[pos:]
 
 
 def parse_target(raw: str) -> tuple[str, Optional[int]]:

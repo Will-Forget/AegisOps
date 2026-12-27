@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE.txt)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB)](pyproject.toml)
 
-[下载部署](https://github.com/knot07/AegisOps/releases/latest) · [部署与操作](DEPLOY.md) · [Windows 安装](WINDOWS.md) · [本次更新](docs/CHANGELOG-2026.12.22.md) · [页面导览](#页面导览)
+[下载部署](https://github.com/knot07/AegisOps/releases/latest) · [部署与操作](DEPLOY.md) · [Windows 安装](WINDOWS.md) · [本次更新](docs/CHANGELOG-2026.12.27.md) · [页面导览](#页面导览)
 
 </div>
 
@@ -25,6 +25,10 @@ https://github.com/user-attachments/assets/5eb67043-25b8-4cc0-8007-a2400ffd946b
 41 秒动态演示：登录与首页、Atlas Worker、工作流节点诊断、应急响应和漏洞运营（视频录制于早前版本，新增的资产测绘与在线技能市场见下方[页面导览](#页面导览)）。
 
 ![AegisOps 工作台首页](docs/images/2026.12.22/dashboard.png)
+
+## 2026.12.27：安全修复
+
+修复已知漏洞：Telegram 与 Slack 通道目标标识解析问题已修正，并补充离线回归测试。感谢**北京邮电大学安全研究团队**反馈。建议所有用户升级到本版本，详见[更新说明](docs/CHANGELOG-2026.12.27.md)。
 
 ## 2026.12.22：在线技能市场、资产测绘与界面焕新
 
@@ -101,9 +105,9 @@ Release 保持三个主包，另外提供 SHA-256 校验清单：
 
 | 下载 | 适用环境 | 使用方式 |
 | --- | --- | --- |
-| [Windows x64](https://github.com/knot07/AegisOps/releases/download/v2026.12.22/AegisOps-2026.12.22-Windows-x64.zip) | Windows 10/11 x64 | 解压到可写目录，双击 `start.cmd`；首次需联网下载主要依赖，完成后复用本地环境 |
-| [Linux](https://github.com/knot07/AegisOps/releases/download/v2026.12.22/AegisOps-2026.12.22-Linux.zip) | Linux / WSL2 / Docker | `bash install.sh`，或按部署手册启动 Docker Compose |
-| [源码](https://github.com/knot07/AegisOps/releases/download/v2026.12.22/AegisOps-2026.12.22-Source.zip) | 二次开发与自定义构建 | 包含源码、已构建前端、插件与部署脚本 |
+| [Windows x64](https://github.com/knot07/AegisOps/releases/download/v2026.12.27/AegisOps-2026.12.27-Windows-x64.zip) | Windows 10/11 x64 | 解压到可写目录，双击 `start.cmd`；首次需联网下载主要依赖，完成后复用本地环境 |
+| [Linux](https://github.com/knot07/AegisOps/releases/download/v2026.12.27/AegisOps-2026.12.27-Linux.zip) | Linux / WSL2 / Docker | `bash install.sh`，或按部署手册启动 Docker Compose |
+| [源码](https://github.com/knot07/AegisOps/releases/download/v2026.12.27/AegisOps-2026.12.27-Source.zip) | 二次开发与自定义构建 | 包含源码、已构建前端、插件与部署脚本 |
 
 Linux 与源码包使用同一套核心文件。主包均不包含 REA、Ghidra 或 JDK 离线环境。Windows 保留基础 Python、Git 和微软运行库安装器，其余主要依赖首次自动安装到项目私有目录，不改动系统 Python。
 
