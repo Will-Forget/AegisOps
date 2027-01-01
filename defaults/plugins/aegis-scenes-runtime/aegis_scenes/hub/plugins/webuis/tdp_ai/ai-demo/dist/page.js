@@ -52,6 +52,929 @@ var useLanguage = sdk.useLanguage;
 var usePaneActive = sdk.usePaneActive;
 var useServerEvents = sdk.useServerEvents;
 
+// ../../../../../../../../../aegisops/contracts/webui/shims/jsx-runtime.js
+var runtime = globalThis.__AEGISOPS_WEBUI_CONTRACT_SDK__;
+if (!runtime?.jsx || !runtime?.jsxs) {
+  throw new Error("AegisOps WebUI page runtime is not initialized (missing jsx runtime).");
+}
+var jsx = runtime.jsx;
+var jsxs = runtime.jsxs;
+var Fragment2 = runtime.React.Fragment;
+
+// src/AlertPresentation.tsx
+var marks = {
+  activity: [
+    "#ff8665",
+    "#e63361",
+    /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("rect", { x: "1", y: "2", width: "22", height: "20", rx: "6" }),
+      /* @__PURE__ */ jsx("path", { d: "M4 12h4l2-6 4 12 2-6h4", fill: "none", stroke: "white", strokeWidth: "2" })
+    ] })
+  ],
+  shield: [
+    "#4cbcff",
+    "#2364e6",
+    /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("path", { d: "M12 1 22 5v6q0 8-10 12Q2 19 2 11V5Z" }),
+      /* @__PURE__ */ jsx("path", { d: "m7 11 3 3 6-6", stroke: "white", strokeWidth: "2.5", fill: "none" })
+    ] })
+  ],
+  chart: [
+    "#40d3c2",
+    "#058aa0",
+    /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("rect", { x: "1", y: "12", width: "6", height: "10", rx: "2", opacity: ".6" }),
+      /* @__PURE__ */ jsx("rect", { x: "9", y: "2", width: "6", height: "20", rx: "2" }),
+      /* @__PURE__ */ jsx("rect", { x: "17", y: "7", width: "6", height: "15", rx: "2", opacity: ".8" })
+    ] })
+  ],
+  bot: [
+    "#ac7fff",
+    "#663de6",
+    /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("path", { d: "M11 3h2v5h-2zM0 11h4v6H0zm20 0h4v6h-4z" }),
+      /* @__PURE__ */ jsx("circle", { cx: "12", cy: "3", r: "2.5" }),
+      /* @__PURE__ */ jsx("rect", { x: "2", y: "6", width: "20", height: "16", rx: "7" }),
+      /* @__PURE__ */ jsx("path", { d: "M8 12v3m8-3v3", stroke: "white", strokeWidth: "2.5" })
+    ] })
+  ],
+  spark: [
+    "#ffc143",
+    "#ed7809",
+    /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("path", { d: "m10 3 2.7 7L20 13l-7.3 2.8L10 23l-3-7-7-3 7-3Z" }),
+      /* @__PURE__ */ jsx("path", { d: "m19 0 1.5 4L24 5l-3.5 1.5L19 10l-1.5-3.5L14 5l3.5-1Z" })
+    ] })
+  ],
+  rate: [
+    "#3cd99e",
+    "#00866d",
+    /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("path", { d: "M10.5 1a11 11 0 1 0 12.4 12.5H10.5Z" }),
+      /* @__PURE__ */ jsx("path", { opacity: ".66", d: "M13 1v10h10A11 11 0 0 0 13 1Z" })
+    ] })
+  ],
+  clock: [
+    "#59b7fa",
+    "#3969dc",
+    /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("circle", { cx: "12", cy: "12", r: "11" }),
+      /* @__PURE__ */ jsx("path", { d: "M12 5v7l4.5 3", strokeWidth: "2.4", stroke: "white", fill: "none" })
+    ] })
+  ],
+  report: [
+    "#699ffb",
+    "#5142d1",
+    /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("path", { d: "M3 4q0-3 3-3h9l6 6v13q0 3-3 3H6q-3 0-3-3Z" }),
+      /* @__PURE__ */ jsx("path", { d: "M15 1v7h6Z", fill: "white", opacity: ".65" }),
+      /* @__PURE__ */ jsx("path", { d: "M8 17v-3m4 3v-7m4 7v-5", stroke: "white", strokeWidth: "2" })
+    ] })
+  ]
+};
+function ReviewMark({ kind, small = false }) {
+  const id = useId();
+  const [start, end, art] = marks[kind] || marks.report;
+  return /* @__PURE__ */ jsx(
+    "span",
+    {
+      "aria-hidden": "true",
+      "data-review-mark": kind,
+      className: small ? "rv-mark rv-small" : "rv-mark",
+      style: { background: small ? "transparent" : start + "1c" },
+      children: /* @__PURE__ */ jsxs(
+        "svg",
+        {
+          width: small ? 18 : 22,
+          height: small ? 18 : 22,
+          viewBox: "0 0 24 24",
+          fill: `url(#${id})`,
+          strokeLinecap: "round",
+          strokeLinejoin: "round",
+          children: [
+            /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("linearGradient", { id, x2: ".65", y2: "1", children: [
+              /* @__PURE__ */ jsx("stop", { stopColor: start }),
+              /* @__PURE__ */ jsx("stop", { offset: "1", stopColor: end })
+            ] }) }),
+            art
+          ]
+        }
+      )
+    }
+  );
+}
+var vendors = [
+  [/threatbook|微步|\btdp\b|^tdp_|onesec|onesig/i, "\u5FAE\u6B65\u5728\u7EBF", "ThreatBook", "threatbook-hd.svg", "#df5046"],
+  [/sangfor|深信服/i, "\u6DF1\u4FE1\u670D", "Sangfor", "sangfor-hd.png", "#3477dd"],
+  [/qianxin|奇安信|skyeye|secgate/i, "\u5947\u5B89\u4FE1", "Qi-Anxin", "qianxin-hd.png", "#5762da"],
+  [/360|奇虎/i, "360 \u5B89\u5168", "360 Security", "360-hd.svg", "#12aa77"],
+  [/chaitin|长亭/i, "\u957F\u4EAD\u79D1\u6280", "Chaitin", "chaitin-hd.png", "#78a833"],
+  [/huawei|华为/i, "\u534E\u4E3A\u4E91", "Huawei Cloud", "huaweicloud.png", "#db365e"],
+  [/huorong|火绒/i, "\u706B\u7ED2\u5B89\u5168", "Huorong", "huorong-hd.png", "#ed8923"],
+  [/qingteng|青藤/i, "\u9752\u85E4", "Qingteng", "qingteng.png", "#0d9bbd"],
+  [/nsfocus|绿盟/i, "\u7EFF\u76DF\u79D1\u6280", "NSFOCUS", "nsfocus.png", "#1d9c97"],
+  [/fortinet|fortigate/i, "Fortinet", "Fortinet", "fortinet.svg", "#d33741"],
+  [/paloalto|palo.alto/i, "Palo Alto", "Palo Alto", "paloaltonetworks.svg", "#de6821"],
+  [/cisco|思科/i, "\u601D\u79D1", "Cisco", "cisco.svg", "#158fc0"]
+];
+var samples = ["TDP", "SIP", "\u5929\u773C", "WAF", "\u96F7\u6C60", "\u4E91\u9632\u706B\u5899", "EDR"];
+function deviceOf(row, en) {
+  const d = row._source_device;
+  const example = row.demoIndex;
+  const known = example !== void 0 ? vendors[example % samples.length] : [d?.vendor, row.vendor, d?.storage_key, d?.adapter, d?.name, row.device_name].reduce((v, value) => v || (value ? vendors.find(([rx]) => rx.test(value)) : void 0), void 0);
+  const vendor = known?.[en ? 2 : 1] || d?.vendor || row.vendor || (en ? "Unknown vendor" : "\u672A\u77E5\u5382\u5546");
+  const name = example !== void 0 ? `${samples[example % samples.length]} \xB7 ${en ? "Demo" : "\u6F14\u793A"}` : d?.name || row.device_name || d?.adapter || (en ? "Unidentified" : "\u672A\u6807\u8BC6\u8BBE\u5907");
+  return { vendor, name, color: known?.[4] || "#7d8ea6", logo: known ? "/vendor-logos/" + known[3] : "" };
+}
+function DeviceCell({ row, en }) {
+  const d = deviceOf(row, en);
+  return /* @__PURE__ */ jsxs("div", { className: "rv-device", title: `${d.vendor} \xB7 ${d.name}`, children: [
+    /* @__PURE__ */ jsx("span", { children: d.logo ? /* @__PURE__ */ jsx("img", { alt: "", src: d.logo }) : /* @__PURE__ */ jsx(ReviewMark, { kind: "shield", small: true }) }),
+    /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("strong", { children: d.vendor }),
+      /* @__PURE__ */ jsx("small", { children: d.name })
+    ] })
+  ] });
+}
+function stamp(time) {
+  const d = new Date(time * 1e3);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function AlertTime({ ts }) {
+  if (!ts || !Number.isFinite(ts)) return /* @__PURE__ */ jsx(Fragment2, { children: "\u2014" });
+  const [date, time] = stamp(ts).split(" ");
+  return /* @__PURE__ */ jsxs("time", { className: "rv-time", dateTime: new Date(ts * 1e3).toISOString(), children: [
+    /* @__PURE__ */ jsx("small", { children: date }),
+    /* @__PURE__ */ jsxs("b", { children: [
+      /* @__PURE__ */ jsx(ReviewMark, { kind: "clock", small: true }),
+      time
+    ] })
+  ] });
+}
+var paper = `.rv-paper{box-sizing:border-box;padding:28px;color:var(--dt-text,#162235);background:var(--dt-panel,#fff);font:14px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.rv-paper h2{font-size:23px;margin:0 0 6px;font-weight:700}.rv-paper h3{margin:22px 0 8px;font-weight:650;font-size:16px}.rv-paper p{margin:5px 0;color:var(--dt-text-mid,#425268)}.rv-paper small{font-size:11px;letter-spacing:.1em}.rv-paper table{width:100%;border-collapse:collapse;table-layout:fixed}.rv-paper th,.rv-paper td{padding:8px;text-align:left;border-bottom:1px solid var(--dt-border,#dce3eb);font-size:13px}.rv-paper th{background:var(--dt-panel-soft,#eff4f9)}.rv-paper tr{break-inside:avoid}.rv-paper .rv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:20px}.rv-paper .rv-kpis div{border-radius:12px;background:var(--dt-panel-soft,#eff4f9);padding:12px}.rv-paper b{display:block;font-size:20px}.rv-paper .rv-warning{color:var(--dt-orange-text,#974500)}@media print{.rv-paper{padding:0}}`;
+var reviewStyles = paper + `
+.rv-mark{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;flex:none;vertical-align:middle}.rv-mark.rv-small{width:18px;height:18px}
+.rv-device,.rv-time b{display:flex;align-items:center;gap:9px}.rv-device>span{display:grid;place-items:center;flex:none;padding:5px;background:white;border-radius:10px;border:1px solid color-mix(in srgb,var(--rv-hue) 25%,white)}.rv-device img{width:23px;height:23px;object-fit:contain}.rv-device div{min-width:0}.rv-device :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis}.rv-device strong{color:color-mix(in srgb,var(--rv-hue) 55%,var(--dt-text));font-weight:650;font-size:13px}.rv-device small,.rv-time small{font-size:11px;color:var(--dt-text-mid)}.rv-device small{margin-top:4px}.rv-time{display:inline-grid;gap:4px}.rv-time b{gap:5px;font:600 13px/1.4 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;color:var(--dt-text)}.rv-time b svg{width:14px;height:14px}.rv-time b .rv-mark{width:14px;height:14px}
+[data-tdp-table-scroll] tr[data-vendor]{background:linear-gradient(100deg,color-mix(in srgb,var(--rv-hue) 8%,var(--dt-panel)),var(--dt-panel) 65%)}[data-tdp-table-scroll] tr[data-vendor] td:first-child{box-shadow:inset 3px 0 var(--rv-hue)}[data-tdp-table-scroll] tbody tr[data-vendor]:hover{background:color-mix(in srgb,var(--rv-hue) 12%,var(--dt-panel))!important}
+.review-time-chip,[data-tdp-stat]{background:var(--dt-panel-soft)!important;border-color:var(--dt-border)!important;color:var(--dt-text-mid)!important}
+[data-tdp-stat]>span:last-child>span,[data-tdp-stat] small{color:var(--dt-text-mid)!important}
+.rv-dialog .rv-main{background:var(--skin-buttonTo,var(--dt-control))!important;color:var(--skin-buttonText,var(--dt-control-text))!important}
+.rv-dialog .rv-main:hover{filter:brightness(.96)}
+.rv-daily{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:0 13px;min-height:37px;border:1px solid var(--dt-border-strong);background:var(--dt-panel);color:var(--dt-text);border-radius:10px;cursor:pointer}.rv-daily:hover:not(:disabled){background:var(--dt-panel-soft)}.rv-daily:disabled{opacity:.55}.rv-dialog{margin:auto;padding:0;border:1px solid var(--dt-border);border-radius:18px;background:var(--dt-panel);color:var(--dt-text);width:min(830px,95vw);max-height:88dvh;overflow:auto;box-shadow:0 24px 80px #0a182d40}.rv-dialog::backdrop{background:#06112270;backdrop-filter:blur(3px)}.rv-dialog>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:14px 22px;position:sticky;top:0;background:var(--dt-panel);border-bottom:1px solid var(--dt-border)}.rv-dialog>header strong{margin-right:auto}.rv-dialog .rv-paper{min-width:480px}.rv-dialog>section{overflow-x:auto}.rv-dialog .rv-main{background:var(--dt-control);color:var(--dt-control-text)}
+`;
+function DailyButton({ disabled, ...current }) {
+  const [snap, set] = useState();
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (snap) dialog.current?.showModal();
+  }, [snap]);
+  return /* @__PURE__ */ jsxs(Fragment2, { children: [
+    /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        className: "rv-daily",
+        disabled: disabled || !current.start || current.end <= current.start,
+        onClick: () => set(current),
+        children: [
+          /* @__PURE__ */ jsx(ReviewMark, { kind: "report", small: true }),
+          current.en ? "Daily report" : "\u751F\u6210\u65E5\u62A5"
+        ]
+      }
+    ),
+    snap && /* @__PURE__ */ jsx(
+      "dialog",
+      {
+        className: "rv-dialog",
+        "aria-label": snap.en ? "Alert report" : "\u544A\u8B66\u65E5\u62A5",
+        ref: dialog,
+        onClose: () => set(void 0),
+        children: /* @__PURE__ */ jsx(Report, { ...snap, close: () => dialog.current?.close() })
+      }
+    )
+  ] });
+}
+var templates = {
+  executive: [
+    "\u7BA1\u7406\u7B80\u62A5",
+    "Executive brief",
+    "\u98CE\u9669\u96C6\u4E2D\u5EA6\u3001\u5904\u7F6E\u8FDB\u5EA6\u4E0E\u7BA1\u7406\u5EFA\u8BAE",
+    "Risk concentration and priorities"
+  ],
+  shift: ["\u503C\u73ED\u4EA4\u63A5", "Shift handover", "\u672A\u7814\u5224\u4E8B\u4EF6\u3001\u5931\u8D25\u4EFB\u52A1\u4E0E\u4EA4\u63A5\u6E05\u5355", "Review backlog and follow-up"],
+  priority: [
+    "\u91CD\u70B9\u98CE\u9669\u590D\u6838",
+    "Risk review",
+    "\u9AD8\u5371\u4E8B\u4EF6\u3001\u5173\u8054\u8BBE\u5907\u53CA\u6838\u67E5\u91CD\u70B9",
+    "High severity cases and verification"
+  ]
+};
+var reportStyle = `
+.rv-dialog{width:min(990px,96vw)}.rv-dialog .rv-paper{min-width:0}.rv-dialog .rv-options{padding:16px 22px;background:var(--dt-panel-soft);display:grid;gap:12px}.rv-options nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rv-options nav button{border-radius:12px;padding:12px;text-align:left;border:1px solid var(--dt-border);color:var(--dt-text);background:var(--dt-panel);cursor:pointer;font:inherit;font-size:14px}.rv-options nav button[aria-pressed=true]{border-color:var(--skin-accent,var(--dt-accent));background:var(--skin-selected,var(--dt-accent-soft))}.rv-options small{display:block;margin-top:6px;color:var(--dt-text-mid);font-size:12px}.rv-atlas-bar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.rv-atlas-bar>span{flex:1 1 280px;color:var(--dt-text-mid);font-size:12px}.rv-options textarea{color:var(--dt-text);background:var(--dt-panel);width:100%;min-height:140px;padding:12px;border:1px solid var(--dt-border);border-radius:10px;font:inherit}.rv-options [role=alert]{color:var(--dt-red-text)}.rv-dialog .rv-daily{white-space:nowrap}.rv-dialog .rv-paper h3{font-size:16px}
+@media(max-width:650px){.rv-options nav{grid-template-columns:1fr}.rv-options nav button{padding:8px}.rv-options nav small{display:none}.rv-dialog>header{padding:10px}.rv-dialog .rv-paper{padding:16px}.rv-paper td,.rv-paper th{font-size:11px;padding:4px}.rv-dialog .rv-options{padding:10px}.rv-dialog .rv-kpis{grid-template-columns:repeat(2,1fr)}}`;
+var printStyle = `.rv-paper .rv-summary{white-space:pre-wrap;line-height:1.9;padding:15px 18px;border-left:4px solid var(--skin-accent,#478f83);background:var(--dt-panel-soft,#f1f6f7);border-radius:4px 12px 12px 4px}.rv-paper .rv-case{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:11px 0;gap:12px;border-bottom:1px solid var(--dt-border,#dae1e8);break-inside:avoid}.rv-paper .rv-case small{display:block;letter-spacing:normal;color:var(--dt-text-mid,#485d72)}.rv-paper .rv-case em{font-style:normal;font-weight:600}.rv-paper .rv-scope{font-size:12px;color:var(--dt-text-mid,#516277)}.rv-paper h3{break-after:avoid}.rv-paper .rv-kpis{margin-bottom:16px}`;
+function Report({
+  rows,
+  start,
+  end,
+  demo,
+  events,
+  en,
+  total,
+  syslog,
+  close
+}) {
+  const doc = useRef(null);
+  const tr = (cn, english) => en ? english : cn;
+  const [template, choose] = useState("executive");
+  const [drafts, setDrafts] = useState({});
+  const [generated, mark] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [editing, edit] = useState(false);
+  const [error, fail] = useState("");
+  const request = useRef(null);
+  useEffect(() => () => request.current?.abort(), []);
+  const range = stamp(start) + " \u2014 " + stamp(end);
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const title = tr("\u544A\u8B66\u7814\u5224\u65E5\u62A5", "Daily alert report") + " \xB7 " + templates[template][en ? 1 : 0] + (demo ? tr(" \xB7 \u6F14\u793A", " \xB7 Demo") : "");
+  const source = demo ? tr("\u6F14\u793A\u6570\u636E", "Demo") : syslog ? "Syslog" : tr("\u6001\u52BF\u611F\u77E5", "Situation analysis");
+  const high = (r) => /^(严重|高危|高|极高|critical|high|[345])$/i.test(r.severity || "");
+  const done = (r) => r.ai_status === "done";
+  const failed = (r) => ["failed", "error"].includes(r.ai_status || "");
+  const priority = [...rows].sort(
+    (a, b) => Number(high(b)) - Number(high(a)) || Number(done(a)) - Number(done(b)) || b.count - a.count
+  );
+  const unfinished = priority.filter((r) => !done(r));
+  const urgent = priority.filter(high);
+  const urgentOpen = unfinished.filter(high).length;
+  const reviewed = rows.length - unfinished.length;
+  const fields = (r) => ({
+    hits: Number(r.count) || 0,
+    high: Number(high(r)),
+    reviewed: Number(done(r))
+  });
+  function group(key) {
+    const groups = /* @__PURE__ */ new Map();
+    for (const row of rows) {
+      const k = key(row);
+      const a = groups.get(k) || [0, 0, 0, 0];
+      const v = fields(row);
+      a[0]++;
+      a[1] += v.hits;
+      a[2] += v.high;
+      a[3] += v.reviewed;
+      groups.set(k, a);
+    }
+    return [...groups].sort((a, b) => b[1][1] - a[1][1]);
+  }
+  const days = group(
+    (r) => r.last_time || r.first_time ? stamp(r.last_time || r.first_time).slice(0, 10) : "\u2014"
+  ).sort((a, b) => a[0].localeCompare(b[0]));
+  const byDevice = group((r) => {
+    const d = deviceOf(r, en);
+    return d.vendor + " \xB7 " + d.name;
+  });
+  const threats = group((r) => r.threat_name || r.threat_type || tr("\u672A\u5206\u7C7B", "Other"));
+  const hits = rows.reduce((s, r) => s + fields(r).hits, 0);
+  const candidates = template === "shift" ? unfinished : template === "priority" ? urgent : priority;
+  const queue = candidates.slice(0, template === "executive" ? 3 : 10);
+  const base = tr(
+    `\u672C\u65F6\u6BB5\u5171 ${events} \u6B21\u544A\u8B66\uFF0C\u5F53\u524D\u53EF\u89C1 ${rows.length} \u4E2A\u7814\u5224\u4E8B\u4EF6\uFF0C\u5176\u4E2D ${urgent.length} \u4E2A\u4E3A\u9AD8\u5371\u6216\u4E25\u91CD\u3002`,
+    `The period contains ${events} detections and ${rows.length} visible cases, ${urgent.length} high or critical.`
+  );
+  const focus = threats.length ? tr(
+    `\u300C${threats[0][0]}\u300D\u68C0\u51FA ${threats[0][1][1]} \u6B21\uFF0C\u5360\u53EF\u89C1\u68C0\u51FA\u7684 ${hits ? (100 * threats[0][1][1] / hits).toFixed(1) : 0}%\u3002\u68C0\u51FA\u6700\u591A\u7684\u8BBE\u5907\u662F ${byDevice[0][0]}\uFF08${byDevice[0][1][1]} \u6B21\uFF09\u3002`,
+    `Top threat: ${threats[0][0]} (${threats[0][1][1]} hits). Leading device: ${byDevice[0][0]} (${byDevice[0][1][1]} hits).`
+  ) : "";
+  const backlog = syslog ? tr(
+    "Syslog \u4E3A\u4EBA\u5DE5\u590D\u6838\u6765\u6E90\uFF0C\u672A\u8BB0\u5F55\u4EBA\u5DE5\u5904\u7F6E\u5B8C\u6210\u60C5\u51B5\u3002",
+    "Syslog is manually reviewed. Disposition is not recorded."
+  ) : tr(
+    `AI \u5DF2\u7814\u5224 ${reviewed} \u4E2A\uFF0C\u5C1A\u672A\u5B8C\u6210 ${unfinished.length} \u4E2A\uFF0C\u5176\u4E2D\u9AD8\u5371\u53CA\u4E25\u91CD ${urgentOpen} \u4E2A\uFF0C\u7814\u5224\u5931\u8D25 ${rows.filter(failed).length} \u4E2A\u3002`,
+    `AI reviewed ${reviewed}; ${unfinished.length} incomplete, including ${urgentOpen} high or critical. ${rows.filter(failed).length} failed.`
+  );
+  const action = template === "executive" ? tr(
+    "\u5EFA\u8BAE\u5148\u786E\u8BA4\u9AD8\u98CE\u9669\u4E8B\u4EF6\u7684\u5904\u7F6E\u8D23\u4EFB\u4E0E\u4E1A\u52A1\u5F71\u54CD\uFF0C\u518D\u590D\u67E5\u9AD8\u9891\u544A\u8B66\u662F\u5426\u91CD\u590D\u3002",
+    "Confirm ownership and business impact before checking repeated alerts."
+  ) : template === "shift" ? tr(
+    "\u4EA4\u63A5\u65F6\u6309\u4E0B\u65B9\u6E05\u5355\u6838\u5BF9\u539F\u59CB\u544A\u8B66\u4E0E\u590D\u6838\u8BB0\u5F55\uFF0C\u5355\u72EC\u8DDF\u8FDB\u5931\u8D25\u9879\u3002",
+    "Reconcile source records, review outstanding alerts and follow up failed reviews."
+  ) : tr(
+    "\u4F18\u5148\u6838\u9A8C\u9AD8\u5371\u4E8B\u4EF6\u5173\u8054\u7684\u8BBE\u5907\u65E5\u5FD7\u548C\u4E1A\u52A1\u5F71\u54CD\uFF1B\u68C0\u51FA\u4E0D\u7B49\u4E8E\u5DF2\u5931\u9677\u3002",
+    "Verify device logs and impact. A detection is not proof of compromise."
+  );
+  const first = queue[0];
+  const next = first ? tr(
+    `\u4F18\u5148\u6838\u5BF9\u300C${first.threat_name || first.threat_type || "\u672A\u5206\u7C7B"}\u300D\uFF08${deviceOf(first, en).name}\uFF0C\u68C0\u51FA ${first.count} \u6B21\uFF09\u3002`,
+    `Review \u201C${first.threat_name || first.threat_type || "Other"}\u201D on ${deviceOf(first, en).name} first (${first.count} hits).`
+  ) : tr("\u5F53\u524D\u961F\u5217\u4E3A\u7A7A\u3002", "The queue is empty.");
+  const riskHits = urgent.reduce((sum, r) => sum + fields(r).hits, 0);
+  const risk = tr(
+    `\u9AD8\u5371\u53CA\u4E25\u91CD\u4E8B\u4EF6\u7D2F\u8BA1\u68C0\u51FA ${riskHits} \u6B21\uFF0C\u5360\u53EF\u89C1\u68C0\u51FA\u7684 ${hits ? (100 * riskHits / hits).toFixed(1) : 0}%\u3002`,
+    `High and critical cases accounted for ${riskHits} of ${hits} visible hits.`
+  );
+  const baseline = (template === "executive" ? [base, focus, backlog, action] : template === "shift" ? [base, backlog, next, first ? action : ""] : [base, risk, next, first ? action : ""]).filter(Boolean).join("\n");
+  const selected = drafts[template];
+  async function generate() {
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    fail("");
+    edit(false);
+    const redact = (v) => v.replace(
+      /(?:https?:\/\/|www\.)\S+|(?:\d{1,3}\.){3}\d{1,3}|[\w.+-]+@[\w.-]+|[\w-]+(?:\.[\w-]+)+|[\da-f:]*:[\da-f:]+:[\da-f:]+/gi,
+      "[redacted]"
+    ).slice(0, 100);
+    const context = {
+      source,
+      range,
+      zone,
+      events,
+      loaded: rows.length,
+      total,
+      high: urgent.length,
+      reviewed,
+      pending: rows.filter((r) => r.ai_status === "pending").length,
+      failed: rows.filter(failed).length,
+      unfinished: unfinished.length,
+      high_unreviewed: urgentOpen,
+      by_day: days.slice(0, 31),
+      top_threats: threats.slice(0, 10).map(([key, n]) => [redact(key), n]),
+      devices: byDevice.slice(0, 10).map(([, n], i) => ["Device " + (i + 1), n]),
+      priority_cases: queue.map((r, i) => ({
+        number: i + 1,
+        threat: redact(r.threat_name || r.threat_type || ""),
+        hits: r.count,
+        severity: redact(String(r.severity || "")).slice(0, 18),
+        status: syslog ? "manual" : done(r) ? "reviewed" : failed(r) ? "failed" : "pending",
+        last_seen: r.last_time || r.first_time ? stamp(r.last_time || r.first_time) : null
+      }))
+    };
+    try {
+      const { data } = await api.post(
+        "/api/scenes/assistant/chat",
+        {
+          kind: "daily",
+          context: { ...context, template, language: en ? "English" : "\u4E2D\u6587" },
+          messages: [
+            {
+              role: "user",
+              content: tr("\u8BF7\u751F\u6210\u5F53\u524D\u6A21\u677F\u7684\u503C\u73ED\u62A5\u544A\u6B63\u6587\u3002", "Write this report using the selected template.")
+            }
+          ]
+        },
+        { timeout: 1e5, signal: controller.signal }
+      );
+      if (!data?.reply?.trim()) throw Error();
+      if (!controller.signal.aborted) {
+        setDrafts((d) => ({ ...d, [template]: data.reply.trim() }));
+        mark((v) => ({ ...v, [template]: true }));
+      }
+    } catch {
+      if (!controller.signal.aborted)
+        fail(
+          tr(
+            "Atlas \u672A\u80FD\u751F\u6210\u603B\u7ED3\uFF0C\u8BF7\u68C0\u67E5\u9ED8\u8BA4\u6A21\u578B\u6216\u7A0D\u540E\u91CD\u8BD5\u3002\u5DF2\u4FDD\u7559\u672C\u5730\u6458\u8981\u548C\u539F\u7A3F\u3002",
+            "Atlas unavailable. Check the default model or retry. Your draft is preserved."
+          )
+        );
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+  function table(label, items) {
+    return /* @__PURE__ */ jsxs(Fragment2, { children: [
+      /* @__PURE__ */ jsx("h3", { children: label }),
+      /* @__PURE__ */ jsxs("table", { children: [
+        /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsx("tr", { children: [
+          label,
+          tr("\u7814\u5224\u4E8B\u4EF6", "Cases"),
+          tr("\u68C0\u51FA\u6B21\u6570", "Hits"),
+          tr("\u9AD8\u5371\u53CA\u4E25\u91CD", "High+"),
+          tr("AI \u5DF2\u7814\u5224", "Reviewed")
+        ].map((v, i) => /* @__PURE__ */ jsx("th", { style: { width: i === 0 ? "36%" : "16%" }, children: v }, v)) }) }),
+        /* @__PURE__ */ jsx("tbody", { children: items.map(([key, n]) => /* @__PURE__ */ jsxs("tr", { children: [
+          /* @__PURE__ */ jsx("td", { children: key }),
+          n.map((v, i) => /* @__PURE__ */ jsx("td", { children: v }, i))
+        ] }, key)) })
+      ] })
+    ] });
+  }
+  function download() {
+    if (!doc.current) return;
+    const html = `<!doctype html><html lang="${en ? "en" : "zh-CN"}"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><meta name="viewport" content="width=device-width"><title>${title}</title><style>${paper}${printStyle}body{max-width:950px;margin:auto}</style>${doc.current.outerHTML}</html>`;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    link.download = `AegisOps-${demo ? "demo-" : ""}${template}-${stamp(start)}_${stamp(end)}.html`.replace(
+      /[: ]/g,
+      "-"
+    );
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 3e4);
+  }
+  return /* @__PURE__ */ jsxs(Fragment2, { children: [
+    /* @__PURE__ */ jsx("style", { children: reportStyle + printStyle }),
+    /* @__PURE__ */ jsxs("header", { children: [
+      /* @__PURE__ */ jsx("strong", { children: tr("\u65E5\u62A5\u9884\u89C8", "Report preview") }),
+      /* @__PURE__ */ jsx("button", { className: "rv-daily rv-main", disabled: busy, onClick: download, children: tr("\u4E0B\u8F7D HTML", "Download HTML") }),
+      /* @__PURE__ */ jsx("button", { className: "rv-daily", onClick: close, children: tr("\u5173\u95ED", "Close") })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "rv-options", children: [
+      /* @__PURE__ */ jsx("nav", { "aria-label": tr("\u65E5\u62A5\u6A21\u677F", "Template"), children: Object.keys(templates).map((k) => /* @__PURE__ */ jsxs(
+        "button",
+        {
+          disabled: busy,
+          "aria-pressed": k === template,
+          onClick: () => {
+            choose(k);
+            edit(false);
+            fail("");
+          },
+          children: [
+            /* @__PURE__ */ jsx("strong", { children: templates[k][en ? 1 : 0] }),
+            /* @__PURE__ */ jsx("small", { children: templates[k][en ? 3 : 2] })
+          ]
+        },
+        k
+      )) }),
+      /* @__PURE__ */ jsxs("div", { className: "rv-atlas-bar", children: [
+        /* @__PURE__ */ jsx("span", { children: tr(
+          "\u4EC5\u5728\u70B9\u51FB\u540E\u5411\u9ED8\u8BA4\u6A21\u578B\u53D1\u9001\u65F6\u6BB5\u3001\u7EDF\u8BA1\u3001\u5A01\u80C1\u540D\u79F0\u548C\u4F18\u5148\u9879\u6458\u8981\uFF0C\u4E0D\u9644\u539F\u59CB\u65E5\u5FD7\u6216\u8BBE\u5907\u540D\u3002",
+          "Only on request: sends counts, time range, threat names and priorities to the default model. No raw logs or device names."
+        ) }),
+        /* @__PURE__ */ jsx("button", { className: "rv-daily", disabled: busy || !rows.length, onClick: () => edit(!editing), children: editing ? tr("\u5B8C\u6210\u7F16\u8F91", "Done") : tr("\u7F16\u8F91\u603B\u7ED3", "Edit") }),
+        /* @__PURE__ */ jsxs("button", { className: "rv-daily rv-main", disabled: busy || !rows.length, onClick: generate, children: [
+          /* @__PURE__ */ jsx(ReviewMark, { kind: "bot", small: true }),
+          busy ? tr("Atlas \u603B\u7ED3\u4E2D\u2026", "Generating\u2026") : selected ? tr("Atlas \u91CD\u65B0\u751F\u6210", "Regenerate") : tr("Atlas \u751F\u6210\u603B\u7ED3", "Generate with Atlas")
+        ] })
+      ] }),
+      editing && /* @__PURE__ */ jsx(
+        "textarea",
+        {
+          "aria-label": tr("\u7F16\u8F91\u603B\u7ED3", "Edit summary"),
+          value: selected ?? baseline,
+          onChange: (e) => {
+            const v = e.target.value;
+            mark((m) => ({ ...m, [template]: false }));
+            setDrafts((d) => ({ ...d, [template]: v }));
+          }
+        }
+      ),
+      error && /* @__PURE__ */ jsx("div", { role: "alert", children: error })
+    ] }),
+    /* @__PURE__ */ jsx("section", { children: /* @__PURE__ */ jsxs("article", { ref: doc, className: "rv-paper", children: [
+      /* @__PURE__ */ jsxs("small", { children: [
+        "AEGISOPS / DAILY REVIEW \xB7 ",
+        source
+      ] }),
+      /* @__PURE__ */ jsx("h2", { children: title }),
+      /* @__PURE__ */ jsxs("p", { children: [
+        range,
+        " \xB7 ",
+        zone
+      ] }),
+      total > rows.length && /* @__PURE__ */ jsx("p", { className: "rv-warning", children: tr(
+        `\u5171 ${total} \u6761\uFF0C\u4EE5\u4E0B\u7EDF\u8BA1\u548C\u603B\u7ED3\u53EA\u8986\u76D6\u5DF2\u52A0\u8F7D\u7684 ${rows.length} \u6761\u4E8B\u4EF6\u3002\u8BF7\u7F29\u5C0F\u65F6\u95F4\u8303\u56F4\u3002`,
+        `Partial: ${rows.length} of ${total} cases loaded.`
+      ) }),
+      /* @__PURE__ */ jsx("div", { className: "rv-kpis", children: [
+        [tr("\u544A\u8B66\u603B\u91CF", "Events"), events],
+        [tr("\u7814\u5224\u4E8B\u4EF6", "Cases"), rows.length],
+        [tr("\u9AD8\u5371\u53CA\u4E25\u91CD", "High+"), urgent.length],
+        [tr("\u5DF2\u7814\u5224", "Reviewed"), reviewed],
+        [tr("\u7814\u5224\u7387", "Rate"), rows.length ? `${(100 * reviewed / rows.length).toFixed(1)}%` : "\u2014"]
+      ].map(([name, n]) => /* @__PURE__ */ jsxs("div", { children: [
+        name,
+        /* @__PURE__ */ jsx("b", { children: n })
+      ] }, name)) }),
+      rows.length ? /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsx("h3", { children: tr("\u672C\u671F\u603B\u7ED3", "Summary") }),
+        /* @__PURE__ */ jsx("div", { className: "rv-summary", children: selected?.trim() || baseline }),
+        /* @__PURE__ */ jsx("p", { className: "rv-scope", children: selected?.trim() ? generated[template] ? tr("Atlas \u751F\u6210 \xB7 \u8BF7\u6838\u5BF9\u7ED3\u8BBA\u4E0E\u6570\u636E\u540E\u518D\u5206\u53D1\u3002", "Atlas draft \xB7 Verify before sharing.") : tr("\u81EA\u5B9A\u4E49\u8349\u7A3F \xB7 \u8BF7\u6838\u5BF9\u7ED3\u8BBA\u4E0E\u6570\u636E\u540E\u518D\u5206\u53D1\u3002", "Draft \xB7 Verify before sharing.") : tr(
+          "\u672C\u5730\u7EDF\u8BA1\u6458\u8981 \xB7 \u53EF\u9009\u62E9\u6A21\u677F\u540E\u4F7F\u7528 Atlas \u8FDB\u4E00\u6B65\u603B\u7ED3\u3002",
+          "Local summary \xB7 Generate a tailored report with Atlas."
+        ) }),
+        /* @__PURE__ */ jsxs("h3", { children: [
+          template === "shift" ? tr("\u4EA4\u63A5\u961F\u5217", "Handover queue") : template === "priority" ? tr("\u9AD8\u5371\u53CA\u4E25\u91CD\u4E8B\u4EF6", "High and critical alerts") : tr("\u4F18\u5148\u5173\u6CE8", "Priorities"),
+          " ",
+          "\xB7 ",
+          queue.length,
+          candidates.length > queue.length ? ` / ${candidates.length}` : ""
+        ] }),
+        queue.length ? queue.map((row, index) => {
+          const dev = deviceOf(row, en);
+          return /* @__PURE__ */ jsxs("div", { className: "rv-case", children: [
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsxs("strong", { children: [
+                index + 1,
+                ". ",
+                row.threat_name || row.threat_type || "\u2014"
+              ] }),
+              /* @__PURE__ */ jsxs("small", { children: [
+                dev.vendor,
+                " \xB7 ",
+                dev.name,
+                "\u3000",
+                row.last_time ? stamp(row.last_time) : "\u2014"
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs("em", { children: [
+              row.count,
+              " ",
+              tr("\u6B21", "hits"),
+              " \xB7 ",
+              row.severity || "\u2014",
+              " \xB7",
+              " ",
+              syslog ? tr("\u4EBA\u5DE5\u590D\u6838", "Manual") : done(row) ? tr("\u5DF2\u7814\u5224", "Reviewed") : failed(row) ? tr("\u5931\u8D25", "Failed") : tr("\u5F85\u590D\u6838", "Pending")
+            ] })
+          ] }, index);
+        }) : /* @__PURE__ */ jsx("p", { children: tr("\u5F53\u524D\u6CA1\u6709\u7B26\u5408\u6761\u4EF6\u7684\u5F85\u529E\u3002", "No matching actions.") }),
+        template === "priority" ? table(tr("\u6309\u8BBE\u5907\u590D\u6838", "Device review"), byDevice) : table(tr("\u4E3B\u8981\u5A01\u80C1", "Top threats"), threats.slice(0, 10)),
+        template === "shift" && table(tr("\u8BBE\u5907\u4EA4\u63A5", "Devices"), byDevice),
+        table(tr("\u6309\u65E5\u7EDF\u8BA1", "Daily counts"), days),
+        /* @__PURE__ */ jsx("p", { className: "rv-scope", children: tr(
+          "\u6309\u6700\u8FD1\u53D1\u73B0\u65E5\u671F\u5F52\u7EC4\uFF0C\u68C0\u51FA\u4E0D\u7B49\u4E8E\u5DF2\u9020\u6210\u5F71\u54CD\uFF0CAI \u7814\u5224\u4E0D\u7B49\u4E8E\u5B8C\u6210\u5904\u7F6E\u3002",
+          "Grouped by last seen. Detection is not impact; review is not remediation."
+        ) })
+      ] }) : /* @__PURE__ */ jsx("p", { children: tr("\u8BE5\u65F6\u6BB5\u6682\u65E0\u544A\u8B66\u3002", "No alerts in this period.") })
+    ] }) })
+  ] });
+}
+
+// src/AlertSearch.tsx
+var blank = { query: "", device: "", severity: "" };
+var css = `
+.as-tools{padding:16px 20px;container:alerts / inline-size;border-bottom:1px solid var(--dt-border);font-size:13px;color:var(--dt-text);flex:none}
+.as-title,.as-tools button,.as-field,.as-actions,.as-window{display:flex;align-items:center;gap:9px}.as-title{justify-content:space-between;margin-bottom:13px;flex-wrap:wrap}.as-title h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:0;font-weight:730}.as-title output{background:var(--dt-accent-soft);border-radius:8px;padding:3px 9px;color:var(--dt-text-mid);font-weight:650;font-size:12px;font-variant-numeric:tabular-nums}
+.as-tools button,.as-field{height:38px;background:var(--dt-panel-soft);border:1px solid var(--dt-border);padding:0 11px;border-radius:10px;color:var(--dt-text-mid);font-size:13px;min-width:0}.as-tools button{height:35px;font-weight:650;cursor:pointer;white-space:nowrap}.as-tools button:disabled{opacity:.46;cursor:default}.as-tools .as-export,.as-tools [aria-pressed=true]{background:var(--dt-accent-soft);border-color:color-mix(in srgb,var(--dt-accent) 43%,var(--dt-border));color:var(--dt-text)}.as-tools button:enabled:hover,.as-field:hover,.as-field:focus-within{border-color:var(--dt-accent);box-shadow:0 0 0 3px var(--dt-accent-soft)}
+.as-tools{position:relative;z-index:12;background:var(--dt-panel);border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.as-filters{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(180px,.68fr);gap:12px}
+.as-tools .as-field,.as-tools .as-trigger{height:44px;min-width:0;padding:0 13px;gap:10px;font-size:14px;transition:border-color .18s,box-shadow .18s}
+.as-field input{background:none;min-width:0;flex:1;border:none;outline:none;height:100%;color:var(--dt-text);font:inherit}.as-field input::placeholder{color:var(--dt-text-dim)}
+.as-field[data-filled=true]{border-color:var(--dt-accent)}.as-tools svg,.as-tools img{flex:none}.as-picker{min-width:0;position:relative}.as-tools .as-trigger{width:100%;font-weight:550;text-align:left}.as-trigger[aria-expanded=true]{box-shadow:0 0 0 3px var(--dt-accent-soft);border-color:var(--dt-accent)}.as-trigger[aria-expanded=true] .as-chevron{transform:rotate(180deg)}.as-chevron{transition:transform .18s}
+.as-menu{position:absolute;top:calc(100% + 7px);right:0;width:max(100%,270px);max-width:calc(100vw - 72px);max-height:min(350px,45vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;z-index:30;background:var(--dt-panel);box-shadow:0 14px 40px #0d1b311f,0 2px 6px #0d1b310a;border:1px solid var(--dt-border-strong);padding:6px;border-radius:15px;box-sizing:border-box}
+.as-tools .as-option{width:100%;height:auto;min-height:43px;border:1px solid transparent;gap:11px;justify-content:flex-start;text-align:left;margin:0;padding:8px 10px;background:transparent;color:var(--dt-text);font-weight:600}.as-option+.as-option{margin-top:3px}.as-tools .as-option:first-child{margin-bottom:5px}.as-tools .as-option:not(:first-child){background:color-mix(in srgb,var(--tone) 6%,var(--dt-panel))}.as-tools .as-option:is(:hover,:focus-visible,[aria-selected=true]),.as-tools .as-trigger[data-filled=true]{background:color-mix(in srgb,var(--tone) 13%,var(--dt-panel));border-color:color-mix(in srgb,var(--tone) 48%,var(--dt-border));box-shadow:none}.as-tools .as-option:focus-visible{outline:2px solid var(--tone);outline-offset:-2px}
+.as-logo{display:grid;place-items:center;background:white;width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 24%,white);flex:none}.as-logo img{width:20px;height:20px;object-fit:contain}.as-copy{min-width:0;flex:1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.as-copy strong{font-weight:680;color:color-mix(in srgb,var(--tone) 67%,var(--dt-text))}.as-copy small{display:block;font-size:12px;font-weight:500;color:var(--dt-text-mid);margin-top:2px;text-overflow:ellipsis;overflow:hidden}.as-trigger .as-copy small{display:inline;margin-left:8px;font-size:13px}.as-num{font-size:12px;font-variant-numeric:tabular-nums;color:var(--dt-text-mid);padding:3px 7px;border-radius:7px;background:color-mix(in srgb,var(--tone) 10%,var(--dt-panel))}
+@container alerts (max-width:850px){.as-filters{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:9px}.as-field{grid-column:1/-1}.as-picker:nth-child(2) .as-menu{left:0;right:auto}}
+@container alerts (max-width:460px){.as-filters{grid-template-columns:minmax(0,1fr)}.as-picker .as-menu{width:100%}.as-title h2{font-size:15px}}
+`;
+function Mark({ kind, tone = "#ef723b", rank = 0 }) {
+  const id = useId().replace(/:/g, "");
+  const colors = {
+    search: ["#20d5ff", "#4155fa"],
+    device: ["#22dec4", "#166adf"],
+    reset: ["#8e9cff", "#6252e6"],
+    export: ["#25dabb", "#009b76"],
+    severity: [tone, tone]
+  };
+  const [a, b] = colors[kind];
+  return /* @__PURE__ */ jsxs(
+    "svg",
+    {
+      "aria-hidden": "true",
+      width: kind === "reset" ? 19 : 24,
+      height: kind === "reset" ? 19 : 24,
+      viewBox: "0 0 32 32",
+      fill: `url(#${id})`,
+      children: [
+        /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("linearGradient", { id, x1: "0", y1: "0", x2: ".8", y2: "1", children: [
+          /* @__PURE__ */ jsx("stop", { stopColor: a }),
+          /* @__PURE__ */ jsx("stop", { offset: "1", stopColor: b })
+        ] }) }),
+        kind === "search" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
+          /* @__PURE__ */ jsx("path", { fill: "#5050da", d: "m18 21 4-4 8 8a3 3 0 0 1-4 4z" }),
+          /* @__PURE__ */ jsx("circle", { cx: "13.8", cy: "13.8", r: "11.6" }),
+          /* @__PURE__ */ jsx("path", { fill: "white", d: "M14 5.5Q15 12 22 14q-7 1-8 8-1-7-8-8 7-2 8-8.5" })
+        ] }) : kind === "device" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
+          /* @__PURE__ */ jsx("path", { d: "M16 1 30 8 16 15 2 8Z" }),
+          /* @__PURE__ */ jsx("path", { d: "M2 11 15 18V31L2 24Z", fill: "#2986f4" }),
+          /* @__PURE__ */ jsx("path", { d: "M17 18 30 11V24L17 31Z", fill: "#15bca8" }),
+          /* @__PURE__ */ jsx("path", { stroke: "white", strokeWidth: "2.4", strokeLinecap: "round", d: "m6 17 5 2.6m10 0 5-2.6" })
+        ] }) : kind === "severity" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
+          /* @__PURE__ */ jsx("path", { d: "M16 1 29 6v9Q28 25 16 31 4 25 3 15V6Z" }),
+          /* @__PURE__ */ jsx("path", { d: "M16 1v30Q4 25 3 15V6Z", fill: "white", opacity: ".19" }),
+          rank ? /* @__PURE__ */ jsx("g", { fill: "white", children: Array.from({ length: rank }, (_, i) => /* @__PURE__ */ jsx(
+            "rect",
+            {
+              x: 16 - rank * 2 + i * 4,
+              y: 19 - i * 2.8,
+              width: "3",
+              height: 4 + i * 2.8,
+              rx: "1"
+            },
+            i
+          )) }) : /* @__PURE__ */ jsx("path", { fill: "white", d: "M14 7h4l-.6 10h-2.8ZM16 20a2 2 0 1 0 0 4 2 2 0 1 0 0-4" })
+        ] }) : kind === "export" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
+          /* @__PURE__ */ jsx("path", { d: "M2 17h28v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z" }),
+          /* @__PURE__ */ jsx(
+            "path",
+            {
+              fill: "#3e87fa",
+              stroke: "white",
+              strokeWidth: "1.5",
+              strokeLinejoin: "round",
+              d: "M12 2h8v10h6L16 23 6 12h6Z"
+            }
+          ),
+          /* @__PURE__ */ jsx("circle", { cx: "25", cy: "25", r: "1.7", fill: "white" })
+        ] }) : /* @__PURE__ */ jsx("path", { d: "M5 9A13 13 0 1 1 3 21l5-2A8 8 0 1 0 9 12l5 4H2V4Z" })
+      ]
+    }
+  );
+}
+function Picker({
+  kind,
+  options,
+  value,
+  onChange
+}) {
+  const [open, toggle] = useState(false);
+  const root = useRef(null), trigger = useRef(null);
+  const id = useId();
+  const current = options.find((o) => o.key === value) || options[0];
+  useEffect(() => {
+    if (!open) return;
+    const close = (ev) => {
+      if (!root.current?.contains(ev.target)) toggle(false);
+    };
+    document.addEventListener("pointerdown", close, true);
+    document.addEventListener("focusin", close);
+    const menu = root.current?.querySelector(".as-menu");
+    if (menu) {
+      const box = root.current.getBoundingClientRect();
+      const available = window.innerHeight - box.bottom - 14;
+      if (available < menu.offsetHeight && box.top > menu.offsetHeight + 100) {
+        menu.style.top = "auto";
+        menu.style.bottom = "calc(100% + 7px)";
+      } else if (available < menu.offsetHeight) {
+        menu.scrollIntoView({ block: "nearest" });
+      }
+      menu.querySelector("[aria-selected=true]")?.focus();
+    }
+    return () => {
+      document.removeEventListener("pointerdown", close, true);
+      document.removeEventListener("focusin", close);
+    };
+  }, [open]);
+  const render = (o) => /* @__PURE__ */ jsxs(Fragment2, { children: [
+    o.logo ? /* @__PURE__ */ jsx("span", { className: "as-logo", children: /* @__PURE__ */ jsx("img", { src: o.logo, alt: "" }) }) : /* @__PURE__ */ jsx(Mark, { kind, rank: o.rank, tone: o.key ? o.color : void 0 }),
+    /* @__PURE__ */ jsxs("span", { className: "as-copy", children: [
+      o.key ? /* @__PURE__ */ jsx("strong", { children: o.name }) : o.name,
+      o.sub && /* @__PURE__ */ jsx("small", { children: o.sub })
+    ] })
+  ] });
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      ref: root,
+      className: "as-picker",
+      onKeyDown: (e) => {
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          toggle(false);
+          trigger.current?.focus();
+          return;
+        }
+        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        if (!open) {
+          toggle(true);
+          return;
+        }
+        const list = Array.from(root.current.querySelectorAll("[role=option]"));
+        const i = list.indexOf(document.activeElement);
+        list[e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : (i + (e.key === "ArrowUp" ? -1 : 1) + list.length) % list.length]?.focus();
+      },
+      children: [
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            ref: trigger,
+            className: "as-trigger",
+            "aria-haspopup": "listbox",
+            "aria-expanded": open,
+            "aria-controls": open ? id : void 0,
+            "aria-label": options[0].name + ": " + current.name + (current.sub || ""),
+            "data-filled": !!value,
+            style: { "--tone": current.color },
+            onClick: () => toggle(!open),
+            children: [
+              render(current),
+              /* @__PURE__ */ jsx("svg", { className: "as-chevron", width: "14", height: "14", viewBox: "0 0 14 14", "aria-hidden": "true", children: /* @__PURE__ */ jsx(
+                "path",
+                {
+                  d: "m3 5 4 4 4-4",
+                  stroke: "currentColor",
+                  strokeWidth: "1.8",
+                  strokeLinecap: "round",
+                  strokeLinejoin: "round",
+                  fill: "none"
+                }
+              ) })
+            ]
+          }
+        ),
+        open && /* @__PURE__ */ jsx("div", { className: "as-menu", id, role: "listbox", "aria-label": options[0].name, children: options.map((o) => /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            role: "option",
+            tabIndex: -1,
+            "aria-selected": o.key === value,
+            title: [o.name, o.sub].filter(Boolean).join(" \xB7 "),
+            className: "as-option",
+            style: { "--tone": o.color },
+            onClick: () => {
+              onChange(o.key);
+              toggle(false);
+              trigger.current?.focus();
+            },
+            children: [
+              render(o),
+              o.key === value && /* @__PURE__ */ jsx("svg", { width: "16", height: "16", viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx(
+                "path",
+                {
+                  d: "m2 8 4 4 8-8",
+                  fill: "none",
+                  stroke: "var(--tone)",
+                  strokeWidth: "2.4",
+                  strokeLinecap: "round"
+                }
+              ) }),
+              /* @__PURE__ */ jsx("span", { className: "as-num", children: o.count })
+            ]
+          },
+          o.key
+        )) })
+      ]
+    }
+  );
+}
+function useAlertSearch(rows, en, resetPage, download, typeLabel, level, total) {
+  const [filter, set] = useState(blank);
+  const tr = (cn, eng) => en ? eng : cn;
+  const update = (key, value) => {
+    set((old) => ({ ...old, [key]: value }));
+    resetPage();
+  };
+  const index = useMemo(
+    () => rows.map((row) => {
+      const d = deviceOf(row, en), device = d.vendor + " \xB7 " + d.name, kind = typeLabel(row.threat_type), severity = level(row.severity);
+      return {
+        row,
+        device,
+        severity,
+        text: [
+          device,
+          row.ip,
+          row.ioc,
+          row.src_ip,
+          row.dst_ip,
+          ...row.grouped_ips || [],
+          row.threat_name,
+          row.threat_type,
+          kind,
+          severity,
+          row.syslog_peer ? "Syslog" : ""
+        ].join(" ").toLowerCase()
+      };
+    }),
+    [rows, en, typeLabel, level]
+  );
+  const terms = filter.query.trim().toLowerCase().split(/\s+/);
+  const devices = /* @__PURE__ */ new Map(), risks = /* @__PURE__ */ new Map();
+  const bands = {
+    \u4E25\u91CD: ["Critical", "#e52a61", 4],
+    \u9AD8\u5371: ["High", "#fa5730", 3],
+    \u4E2D\u5371: ["Medium", "#ed9400", 2],
+    \u4F4E\u5371: ["Low", "#2386ef", 1],
+    "--": ["Unknown", "#798ba5", 0]
+  };
+  let deviceCount = 0, riskCount = 0;
+  const matches = index.filter(({ row, device, severity, text }) => {
+    if (!devices.has(device)) {
+      const d = deviceOf(row, en);
+      devices.set(device, {
+        key: device,
+        name: d.vendor,
+        sub: d.name,
+        logo: d.logo,
+        color: d.color,
+        count: 0
+      });
+    }
+    if (!risks.has(severity)) {
+      const [english, color, rank] = Object.prototype.hasOwnProperty.call(bands, severity) ? bands[severity] : [severity, "#7389ad", 0];
+      risks.set(severity, {
+        key: severity,
+        name: en ? english : severity === "--" ? "\u672A\u5206\u7EA7" : severity,
+        color,
+        rank,
+        count: 0
+      });
+    }
+    if (!terms.every((s) => text.includes(s))) return false;
+    const deviceOK = !filter.device || device === filter.device, levelOK = !filter.severity || severity === filter.severity;
+    if (levelOK) {
+      devices.get(device).count++;
+      deviceCount++;
+    }
+    if (deviceOK) {
+      risks.get(severity).count++;
+      riskCount++;
+    }
+    return deviceOK && levelOK;
+  }).map((item) => item.row);
+  for (const [value, map] of [
+    [filter.device, devices],
+    [filter.severity, risks]
+  ])
+    if (value && !map.has(value)) map.set(value, { key: value, name: value, color: "#798ba5", count: 0 });
+  const deviceOptions = [
+    { key: "", name: tr("\u5168\u90E8\u5382\u5546\u8BBE\u5907", "All devices"), color: "#289cda", count: deviceCount },
+    ...Array.from(devices.values()).sort(
+      (a, b) => a.name.localeCompare(b.name) || String(a.sub).localeCompare(String(b.sub))
+    )
+  ];
+  const riskOptions = [
+    { key: "", name: tr("\u4E25\u91CD\u7EA7\u522B", "All severities"), color: "#f38031", count: riskCount },
+    ...Array.from(risks.values()).sort((a, b) => (b.rank || 0) - (a.rank || 0))
+  ];
+  const active = Object.values(filter).some(Boolean);
+  const toolbar = /* @__PURE__ */ jsxs("div", { className: "as-tools", role: "search", "aria-label": tr("\u641C\u7D22\u544A\u8B66", "Search alerts"), children: [
+    /* @__PURE__ */ jsx("style", { children: css }),
+    /* @__PURE__ */ jsxs("div", { className: "as-title", children: [
+      /* @__PURE__ */ jsxs("h2", { children: [
+        tr("\u544A\u8B66\u4E8B\u4EF6\u5217\u8868", "Alert events"),
+        /* @__PURE__ */ jsx("output", { "aria-live": "polite", children: active ? `${matches.length} / ${rows.length}` : rows.length })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "as-actions", children: [
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            disabled: !active,
+            onClick: () => {
+              set(blank);
+              resetPage();
+            },
+            children: [
+              /* @__PURE__ */ jsx(Mark, { kind: "reset" }),
+              tr("\u91CD\u7F6E", "Reset")
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxs("button", { className: "as-export", disabled: !matches.length, onClick: () => download(matches), children: [
+          /* @__PURE__ */ jsx(Mark, { kind: "export" }),
+          tr("\u4E0B\u8F7D", "Download"),
+          " CSV"
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "as-filters", children: [
+      /* @__PURE__ */ jsxs("label", { className: "as-field", "data-filled": !!filter.query, children: [
+        /* @__PURE__ */ jsx(Mark, { kind: "search" }),
+        /* @__PURE__ */ jsx(
+          "input",
+          {
+            type: "search",
+            "aria-label": tr("\u641C\u7D22\u544A\u8B66", "Search alerts"),
+            maxLength: 160,
+            placeholder: tr("\u641C\u7D22\u544A\u8B66 \xB7 IP / IOC\u3001\u5A01\u80C1\u540D\u79F0\u3001\u8BBE\u5907", "Search IP / IOC, threat, device"),
+            value: filter.query,
+            onChange: (e) => update("query", e.target.value)
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsx(
+        Picker,
+        {
+          kind: "device",
+          options: deviceOptions,
+          value: filter.device,
+          onChange: (v) => update("device", v)
+        }
+      ),
+      /* @__PURE__ */ jsx(
+        Picker,
+        {
+          kind: "severity",
+          options: riskOptions,
+          value: filter.severity,
+          onChange: (v) => update("severity", v)
+        }
+      )
+    ] }),
+    total > rows.length && /* @__PURE__ */ jsx("div", { className: "as-window", children: tr(
+      `\u4EC5\u641C\u7D22\u3001\u4E0B\u8F7D\u5DF2\u52A0\u8F7D\u7684 ${rows.length} / ${total} \u6761\uFF0C\u8BF7\u7F29\u5C0F\u65F6\u95F4\u8303\u56F4\u3002`,
+      `Search and export cover ${rows.length} of ${total} loaded. Narrow the time range.`
+    ) })
+  ] });
+  return { matches, toolbar, active };
+}
+
 // src/model-brands.ts
 var brands = { "deepseek": { "id": "deepseek", "name": "DeepSeek", "accent": "#4267c7", "soft": "#edf2ff", "asset": "deepseek-color" }, "qwen": { "id": "qwen", "name": "\u901A\u4E49\u5343\u95EE", "accent": "#7754c6", "soft": "#f3effc", "asset": "qwen-color" }, "zhipu": { "id": "zhipu", "name": "\u667A\u8C31 GLM", "accent": "#496ec2", "soft": "#eff3fe", "asset": "zhipu-color" }, "minimax": { "id": "minimax", "name": "MiniMax", "accent": "#c16780", "soft": "#fcf0f3", "asset": "minimax-color" }, "stepfun": { "id": "stepfun", "name": "\u9636\u8DC3\u661F\u8FB0", "accent": "#497bd0", "soft": "#eff5ff", "asset": "stepfun-color" }, "doubao": { "id": "doubao", "name": "\u5B57\u8282\u8C46\u5305", "accent": "#4b82ce", "soft": "#edf4ff", "asset": "doubao-color" }, "wenxin": { "id": "wenxin", "name": "\u767E\u5EA6\u6587\u5FC3", "accent": "#426adb", "soft": "#edf1ff", "asset": "wenxin-color" }, "hunyuan": { "id": "hunyuan", "name": "\u817E\u8BAF\u6DF7\u5143", "accent": "#428bd4", "soft": "#edf6ff", "asset": "hunyuan-color" }, "spark": { "id": "spark", "name": "\u8BAF\u98DE\u661F\u706B", "accent": "#3989c4", "soft": "#eef7fc", "asset": "spark-color" }, "yi": { "id": "yi", "name": "\u96F6\u4E00\u4E07\u7269", "accent": "#548ac5", "soft": "#eef5fd", "asset": "yi-color" }, "baichuan": { "id": "baichuan", "name": "\u767E\u5DDD", "accent": "#c77d3b", "soft": "#fff4e8", "asset": "baichuan-color" }, "internlm": { "id": "internlm", "name": "\u4E66\u751F\u6D66\u8BED", "accent": "#5782cc", "soft": "#eef4ff", "asset": "internlm-color" }, "mistral": { "id": "mistral", "name": "Mistral", "accent": "#d17d31", "soft": "#fff2df", "asset": "mistral-color" }, "meta": { "id": "meta", "name": "Meta Llama", "accent": "#327ad3", "soft": "#edf4ff", "asset": "meta-color" }, "nvidia": { "id": "nvidia", "name": "NVIDIA", "accent": "#71a42e", "soft": "#f1f7e7", "asset": "nvidia-color" }, "perplexity": { "id": "perplexity", "name": "Perplexity", "accent": "#328a91", "soft": "#eaf7f7", "asset": "perplexity-color" }, "ai21": { "id": "ai21", "name": "AI21 Labs", "accent": "#91575d", "soft": "#faedef", "asset": "ai21-brand-color" }, "stability": { "id": "stability", "name": "Stability AI", "accent": "#7e55bf", "soft": "#f4effb", "asset": "stability-color" }, "xiaomi": { "id": "xiaomi", "name": "\u5C0F\u7C73 MiMo", "accent": "#d17b32", "soft": "#fff3e8", "asset": "xiaomimimo" }, "longcat": { "id": "longcat", "name": "\u7F8E\u56E2 LongCat", "accent": "#c29725", "soft": "#fff8df", "asset": "longcat-color" }, "huawei": { "id": "huawei", "name": "\u534E\u4E3A\u76D8\u53E4", "accent": "#be5c5a", "soft": "#fcf0ef", "asset": "huawei-color" }, "anthropic": { "id": "anthropic", "name": "Anthropic Claude", "accent": "#ad7354", "soft": "#fcf2e9", "asset": "anthropic" }, "google": { "id": "google", "name": "Google Gemini", "accent": "#4478c8", "soft": "#eff4fe", "asset": "google-color" }, "moonshot": { "id": "moonshot", "name": "\u6708\u4E4B\u6697\u9762 Kimi", "accent": "#546bb3", "soft": "#f0f3fd", "asset": "moonshot" }, "cohere": { "id": "cohere", "name": "Cohere", "accent": "#51876e", "soft": "#eff7ef", "asset": "cohere-color" }, "grok": { "id": "grok", "name": "xAI Grok", "accent": "#526075", "soft": "#f0f3f8", "asset": "grok" }, "openai": { "id": "openai", "name": "OpenAI", "accent": "#25846e", "soft": "#edf7f3", "asset": "openai" }, "azure": { "id": "azure", "name": "Microsoft Azure", "accent": "#258ec0", "soft": "#ebf7fd", "asset": "azure-color" }, "threatbook": { "id": "threatbook", "name": "\u5FAE\u6B65 ThreatBook", "accent": "#c86353", "soft": "#fcf0ec", "asset": "threatbook" }, "ollama": { "id": "ollama", "name": "Ollama", "accent": "#62726e", "soft": "#f1f6f3", "asset": "ollama" }, "openrouter": { "id": "openrouter", "name": "OpenRouter", "accent": "#67658d", "soft": "#f2f1fa", "asset": "openrouter-color" }, "siliconcloud": { "id": "siliconcloud", "name": "\u7845\u57FA\u6D41\u52A8", "accent": "#745fc0", "soft": "#f3effb", "asset": "siliconcloud-color" }, "volcengine": { "id": "volcengine", "name": "\u706B\u5C71\u5F15\u64CE", "accent": "#4186c4", "soft": "#edf5fd", "asset": "volcengine-color" }, "gitee": { "id": "gitee", "name": "Gitee AI", "accent": "#bb575d", "soft": "#fbf0ef", "asset": "giteeai" }, "compatible": { "id": "compatible", "name": "\u517C\u5BB9\u6A21\u578B\u670D\u52A1", "accent": "#8462bf", "soft": "#f4f0fc" }, "cherry": { "id": "cherry", "name": "Cherry", "accent": "#bf5772", "soft": "#fbf0f3" }, "custom": { "id": "custom", "name": "\u81EA\u5B9A\u4E49\u6A21\u578B\u670D\u52A1", "accent": "#738b53", "soft": "#f3f7ed" } };
 function modelBrand(value) {
@@ -95,14 +1018,177 @@ function modelBrand(value) {
   return brands.custom;
 }
 
-// ../../../../../../../../../aegisops/contracts/webui/shims/jsx-runtime.js
-var runtime = globalThis.__AEGISOPS_WEBUI_CONTRACT_SDK__;
-if (!runtime?.jsx || !runtime?.jsxs) {
-  throw new Error("AegisOps WebUI page runtime is not initialized (missing jsx runtime).");
+// src/ReviewPicker.tsx
+function reviewBrand(model) {
+  const family = modelBrand(model.modelId);
+  return family.id === "custom" ? modelBrand(model.providerId) : family;
 }
-var jsx = runtime.jsx;
-var jsxs = runtime.jsxs;
-var Fragment2 = runtime.React.Fragment;
+function useReviewTarget(demo) {
+  const user = useCurrentUser();
+  const key = `review-model:${demo ? "demo" : "live"}:${user?.id || user?.username || ""}`;
+  const [choice, update] = useState(() => ({ key, target: null }));
+  useEffect(() => {
+    let target = null;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (typeof saved?.providerId === "string" && saved.providerId && typeof saved.modelId === "string" && saved.modelId)
+        target = { modelId: saved.modelId, providerId: saved.providerId };
+    } catch {
+    }
+    update({ key, target });
+  }, [key]);
+  function select(target) {
+    update({ key, target });
+    try {
+      if (target) sessionStorage.setItem(key, JSON.stringify(target));
+      else sessionStorage.removeItem(key);
+    } catch {
+    }
+  }
+  return [choice.key === key ? choice.target : null, select];
+}
+function Logo({ model }) {
+  const brand = reviewBrand(model);
+  const [failed, setFailed] = useState("");
+  return /* @__PURE__ */ jsx("span", { className: "rm-logo", children: brand.asset && failed !== brand.asset ? /* @__PURE__ */ jsx(
+    "img",
+    {
+      src: "/model-logos/" + brand.asset + ".svg",
+      alt: "",
+      onError: () => setFailed(brand.asset || "")
+    }
+  ) : /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 32 32", fill: brand.accent, width: "24", height: "24", children: [
+    /* @__PURE__ */ jsx("path", { d: "M16 2 29 9v14l-13 7L3 23V9Zm0 6-8 4v8l8 4 8-4v-8Z", fillRule: "evenodd" }),
+    /* @__PURE__ */ jsx("path", { d: "m16 11 5 3v5l-5 3-5-3v-5Z" })
+  ] }) });
+}
+var styles = `
+.rv-controls button.rm-pick{cursor:pointer;display:flex;min-width:0;justify-content:flex-start;color:var(--brand-ink);font:inherit;text-align:left;gap:6px!important;transition:box-shadow .18s}
+.rm-pick:hover,.rm-pick:focus-visible{box-shadow:0 0 0 3px var(--brand-edge)}.rm-pick strong{font-size:13px;line-height:1.4;min-width:0;overflow-wrap:anywhere;flex:1}.rm-pick svg{flex:none}
+.rm-logo{flex:none;display:grid;place-items:center;width:34px;height:34px;background:white;border-radius:10px;padding:6px;box-sizing:border-box}.rm-logo img{width:100%;height:100%;object-fit:contain}
+.rm-dialog{box-sizing:border-box;width:min(520px,94vw);max-height:85dvh;border:1px solid var(--dt-border-strong);background:var(--dt-panel);color:var(--dt-text);border-radius:20px;padding:20px;box-shadow:0 22px 80px #0003;margin:auto;font-size:13px}.rm-dialog[open]{display:flex;flex-direction:column;gap:13px}.rm-dialog::backdrop{background:#0d182c63;backdrop-filter:blur(4px)}.rm-title{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700}.rm-title button,.rm-list button,.rm-dialog input{background:var(--dt-panel-soft);color:inherit;border:1px solid var(--dt-border);border-radius:11px;padding:10px 12px;font:inherit}.rm-title button{padding:1px 9px;font-size:20px}.rm-dialog button{cursor:pointer}.rm-dialog input:focus{outline:2px solid var(--brand-edge)}.rm-list{overflow:auto;min-height:0;scrollbar-width:thin;display:flex;flex-direction:column;gap:6px}.rm-list button{display:flex;align-items:center;width:100%;gap:12px;text-align:left;flex:none;background:color-mix(in srgb,var(--tone) 6%,var(--dt-panel))}.rm-list button:is(:hover,:focus-visible,[aria-pressed=true]){background:color-mix(in srgb,var(--tone) 14%,var(--dt-panel));border-color:color-mix(in srgb,var(--tone) 66%,var(--dt-panel))}.rm-list strong{color:color-mix(in srgb,var(--tone) 62%,var(--dt-text));overflow-wrap:anywhere;font-size:14px}.rm-list small{display:block;margin-top:3px;color:var(--dt-text-mid);overflow-wrap:anywhere;font-size:12px}.rm-dialog footer{font-size:12px;color:var(--dt-text-mid)}.rm-list p{padding:10px;text-align:center}.rm-list b{margin-left:auto;color:var(--dt-text-mid)}
+`;
+function ReviewPicker({
+  choice,
+  select,
+  fallback,
+  en,
+  demo
+}) {
+  const tr = (zh, english) => en ? english : zh;
+  const current = choice || fallback;
+  const dialog = useRef(null);
+  const field = useRef(null);
+  const [items, setItems] = useState([]);
+  const [query, search] = useState("");
+  const [state, status] = useState("");
+  const seq = useRef(0);
+  async function open() {
+    const request = ++seq.current;
+    search("");
+    setItems([]);
+    status("loading");
+    dialog.current?.showModal();
+    field.current?.focus();
+    try {
+      const res = await api.get("/api/model/v2/definitions", {
+        params: { enabled_only: true, model_type: "llm" }
+      });
+      if (request !== seq.current) return;
+      const defs = res.data.models;
+      if (!Array.isArray(defs)) throw Error();
+      const seen = /* @__PURE__ */ new Set();
+      setItems(
+        defs.filter((m) => {
+          const key = JSON.stringify([m.provider_id, m.id]);
+          if (!m.provider_id || !m.id || m.model_type !== "llm" || m.enabled === false || seen.has(key))
+            return false;
+          seen.add(key);
+          return true;
+        })
+      );
+      status("ready");
+    } catch {
+      if (request === seq.current) status("error");
+    }
+  }
+  function option(model) {
+    const m = model || fallback;
+    const brand = reviewBrand(m);
+    const selected = model ? choice?.providerId === m.providerId && choice?.modelId === m.modelId : !choice;
+    return /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        style: { "--tone": brand.accent },
+        "aria-pressed": selected,
+        onClick: () => {
+          select(model);
+          dialog.current?.close();
+        },
+        children: [
+          /* @__PURE__ */ jsx(Logo, { model: m }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            /* @__PURE__ */ jsx("strong", { children: model ? m.modelId : tr("\u8DDF\u968F\u7CFB\u7EDF\u9ED8\u8BA4", "Use system default") }),
+            /* @__PURE__ */ jsx("small", { children: model ? m.providerId : [m.providerId, m.modelId].filter(Boolean).join(" / ") || tr("\u672A\u914D\u7F6E", "Not configured") })
+          ] }),
+          selected && /* @__PURE__ */ jsx("b", { children: "\u2713" })
+        ]
+      },
+      model ? JSON.stringify([m.providerId, m.modelId]) : "default"
+    );
+  }
+  const q = query.trim().toLowerCase();
+  const filtered = items.filter(
+    (m) => [m.id, m.provider_id, m.name, reviewBrand({ modelId: m.id, providerId: m.provider_id }).name].join(" ").toLowerCase().includes(q)
+  );
+  const label = tr("\u5207\u6362\u7814\u5224\u6A21\u578B", "Switch review model");
+  return /* @__PURE__ */ jsxs(Fragment2, { children: [
+    /* @__PURE__ */ jsx("style", { children: styles }),
+    /* @__PURE__ */ jsxs(
+      "button",
+      {
+        className: "rm-pick",
+        type: "button",
+        "data-current-model-brand": reviewBrand(current).id,
+        "aria-label": label,
+        title: `${label} \xB7 ${current.providerId} / ${current.modelId}`,
+        "aria-haspopup": "dialog",
+        onClick: open,
+        children: [
+          /* @__PURE__ */ jsx(Logo, { model: current }),
+          /* @__PURE__ */ jsx("strong", { children: current.modelId || label }),
+          /* @__PURE__ */ jsx("svg", { width: "14", height: "14", viewBox: "0 0 14 14", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "m3 5 4 4 4-4", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeWidth: "1.8" }) })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxs("dialog", { ref: dialog, className: "rm-dialog", "aria-label": label, onClose: () => seq.current++, children: [
+      /* @__PURE__ */ jsxs("div", { className: "rm-title", children: [
+        label,
+        /* @__PURE__ */ jsx("button", { "aria-label": tr("\u5173\u95ED", "Close"), type: "button", onClick: () => dialog.current?.close(), children: "\xD7" })
+      ] }),
+      /* @__PURE__ */ jsx(
+        "input",
+        {
+          ref: field,
+          type: "search",
+          placeholder: tr("\u641C\u7D22\u5DF2\u914D\u7F6E\u7684\u6A21\u578B\u6216\u4F9B\u5E94\u5546", "Search configured models or providers"),
+          value: query,
+          onChange: (e) => search(e.target.value)
+        }
+      ),
+      /* @__PURE__ */ jsxs("div", { className: "rm-list", children: [
+        !q && option(null),
+        filtered.map((m) => option({ modelId: m.id, providerId: m.provider_id })),
+        !filtered.length && /* @__PURE__ */ jsx("p", { role: "status", children: state === "loading" ? tr("\u6B63\u5728\u8BFB\u53D6\u2026", "Loading\u2026") : state === "error" ? tr("\u8BFB\u53D6\u5931\u8D25\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u91CD\u8BD5", "Could not load models. Reopen to retry.") : q ? tr("\u6CA1\u6709\u5339\u914D\u7684\u6A21\u578B", "No matches") : tr("\u8BF7\u5148\u5728\u6A21\u578B\u6E05\u5355\u914D\u7F6E\u5E76\u542F\u7528\u6A21\u578B", "Enable a model in Models first.") })
+      ] }),
+      /* @__PURE__ */ jsx("footer", { children: demo ? tr("\u6F14\u793A\u73AF\u5883\u4EC5\u9884\u89C8\u5207\u6362\uFF0C\u4E0D\u8C03\u7528\u6A21\u578B\u3002", "Demo preview only. No model calls.") : tr(
+        "\u4EC5\u7528\u4E8E\u6B64\u6807\u7B7E\u9875\u65B0\u53D1\u8D77\u7684\u7814\u5224\uFF0C\u4E0D\u66F4\u6539\u7CFB\u7EDF\u9ED8\u8BA4\u6A21\u578B\u3002",
+        "Only new reviews in this tab. The system default is unchanged."
+      ) })
+    ] })
+  ] });
+}
 
 // src/Page.tsx
 var reviewTranslations = { "\u56FA\u5B9A\u6837\u4F8B\u6570\u636E \xB7 \u53EA\u8BFB\u6F14\u793A \xB7 \u4E0D\u8FDE\u63A5\u751F\u4EA7\u73AF\u5883\u7684\u6001\u52BF\u611F\u77E5\u544A\u8B66\u6570\u636E\u6E90": "Fixed sample data \xB7 Read-only demo \xB7 Not connected to a live situational awareness alert source", "\u6F14\u793A": "Demo", "\u7814\u5224\u73AF\u5883\u5207\u6362": "Review environment", "\u6B63\u5F0F\u7814\u5224": "Live review", "\u6F14\u793A\u5E73\u53F0": "Demo workspace", "AI \u7814\u5224\u5E73\u53F0": "AI review workspace", "\u8BBE\u5907\u544A\u8B66\u6C47\u603B\u3001AI \u7814\u5224\u4E0E\u54CD\u5E94\u8054\u52A8": "Device alert summary, AI review & response", "\u66F4\u6362 Logo": "Change logo", "\u70B9\u51FB\u66F4\u6362 Logo": "Change logo", "\u6062\u590D\u9ED8\u8BA4 Logo": "Reset logo", "\u70B9\u51FB\u81EA\u5B9A\u4E49\u5E73\u53F0\u540D\u79F0": "Customize workspace name", "\u4FEE\u6539\u5E73\u53F0\u540D\u79F0": "Rename workspace", "Atlas\u5FEB\u901F\u63A5\u5165\u4F7F\u7528": "Atlas quick start", "\u7ACB\u5373\u5237\u65B0": "Refresh now", "\u5237\u65B0": "Refresh", "\u5237\u65B0\u4E2D": "Refreshing", "\u8FDE\u63A5\u5F02\u5E38": "Connection error", "\u540C\u6B65\u4E2D": "Syncing", "\u5DF2\u540C\u6B65": "Synced", "\u624B\u52A8\u5237\u65B0": "Manual refresh", "\u65F6\u95F4\u8303\u56F4": "Time range", "\u5FEB\u6377\u65F6\u95F4": "Quick ranges", "\u81EA\u5B9A\u4E49\u65F6\u95F4": "Custom range", "\u5F00\u59CB\u65F6\u95F4": "Start time", "\u7ED3\u675F\u65F6\u95F4": "End time", "\u53D6\u6D88": "Cancel", "\u5E94\u7528": "Apply", "\u5237\u65B0\u9891\u7387": "Refresh interval", "5\u79D2": "5 sec", "30\u79D2": "30 sec", "1\u5206\u949F": "1 min", "\u5DF2\u5173\u95ED": "Off", "AI\u81EA\u52A8\u7814\u5224": "Automatic AI review", "\u5DF2\u5F00\u542F": "On", "\u6700\u8FD1\u66F4\u65B0": "Last update", "\u6C47\u603B\u653B\u51FB": "Total attacks", "\u5F53\u524D\u65F6\u95F4\u8303\u56F4\u4E8B\u4EF6\u603B\u91CF": "Events in selected range", "\u8BBE\u5907\u544A\u8B66": "Device alerts", "\u5DF2\u63A5\u5165\u8BBE\u5907\u544A\u8B66\u6C47\u603B": "Alerts from connected devices", "\u653B\u51FB IP \u6570": "Source IPs", "\u6309\u653B\u51FB\u6E90\u53BB\u91CD\u7EDF\u8BA1": "Unique source addresses", "AI \u5DF2\u7814\u5224": "Reviewed", "\u5DF2\u5F62\u6210\u5904\u7F6E\u5EFA\u8BAE": "Recommendations available", "AI \u7814\u5224\u4E2D": "In review", "\u6B63\u5728\u6392\u961F\u6216\u8FD0\u884C": "Queued or running", "AI \u7814\u5224\u7387": "Review rate", "\u5B8C\u6210\u6570 / \u653B\u51FB IP \u6570": "Completed / source IPs", "\u5916\u7F51\u653B\u51FB\u8D8B\u52BF": "External attack trend", "\u544A\u8B66\u6B21\u6570": "Alert count", "\u653B\u51FB\u7C7B\u578B\u5206\u5E03": "Attack type distribution", "\u5F53\u524D\u65F6\u95F4\u8303\u56F4\u5185\u7684\u544A\u8B66\u5360\u6BD4": "Share of alerts in selected range", "\u544A\u8B66\u4E8B\u4EF6\u5217\u8868": "Alert register", "\u544A\u8B66\u5217\u8868": "Alerts", "AI\u7814\u5224": "AI review", "\u4E0B\u8F7D": "Download", "\u6700\u8FD130\u5206\u949F": "Last 30 min", "\u6700\u8FD11\u5C0F\u65F6": "Last 1 hour", "\u6700\u8FD12\u5C0F\u65F6": "Last 2 hours", "\u6700\u8FD16\u5C0F\u65F6": "Last 6 hours", "\u6700\u8FD112\u5C0F\u65F6": "Last 12 hours", "\u6700\u8FD11\u5929": "Last day", "\u67E5\u770B\u8BE6\u60C5": "View details", "\u7814\u5224\u8BE6\u60C5\u5206\u7C7B": "Review details", "\u5206\u6790\u6458\u8981": "Summary", "\u5904\u7F6E\u5EFA\u8BAE": "Recommendations", "\u544A\u8B66\u4FE1\u606F": "Alert information", "\u8BC1\u636E\u8BC4\u4F30": "Evidence assessment", "\u652F\u6301\u8BC1\u636E": "Supporting evidence", "\u53CD\u8BC1\u4E0E\u7591\u70B9": "Contradictions and uncertainties", "\u6838\u9A8C\u8303\u56F4": "Verification scope", "\u7F3A\u5931\u4FE1\u606F\u4E0E\u53D6\u8BC1\u9650\u5236": "Missing information & limitations", "\u53D7\u5F71\u54CD\u76EE\u6807": "Affected targets", "\u5173\u952E IOC": "Key IOCs", "\u6838\u5FC3\u7814\u5224\u4F9D\u636E": "Key assessment evidence", "\u6838\u67E5\u4E0E\u5904\u7F6E\u6E05\u5355": "Review checklist", "\u6BCF\u9875\u6761\u6570": "Rows per page", "\u6BCF\u9875/10\u6761": "10 per page", "\u6BCF\u9875/20\u6761": "20 per page", "\u6BCF\u9875/50\u6761": "50 per page" };
@@ -709,6 +1795,10 @@ function downloadCsv(rows) {
   const columns = [
     ["#", (_r, i) => i + 1],
     ["\u6700\u8FD1\u53D1\u73B0\u65F6\u95F4", (r) => fmtTime(r.last_time || r.first_time)],
+    ["\u5382\u5546\u8BBE\u5907", (r) => {
+      const d = deviceOf(r, reviewEnglish());
+      return `${d.vendor} \xB7 ${d.name}`;
+    }],
     ["\u7C7B\u578B", (r) => threatTypeLabel(r.threat_type)],
     ["\u653B\u51FB\u8005IP/IOC", (r) => r.ioc || r.ip],
     ["\u5A01\u80C1\u540D\u79F0", (r) => r.threat_name || ""],
@@ -1001,6 +2091,7 @@ function Page() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(0);
+  const [reviewTarget, selectReviewTarget] = useReviewTarget(true);
   const [currentModel, setCurrentModel] = useState({ providerId: "", modelId: "", error: "" });
   const requestSeq = useRef(0);
   const lastTrendRangeRef = useRef("");
@@ -1025,8 +2116,10 @@ function Page() {
       const latest = payload.data.tdp || { rows: [], start_time: 0, end_time: 0 };
       setTdp((current) => ({
         ...latest,
-        rows: (latest.rows || []).map((row) => mergeDashboardRow(
-          row,
+        totalRows: Number(payload.pagination?.total ?? latest.rows?.length ?? 0),
+        filterKey: trendRangeKey,
+        rows: (latest.rows || []).map((row, index) => mergeDashboardRow(
+          { ...row, demoIndex: index },
           current.rows.find((item) => rowKey(item) === rowKey(row))
         ))
       }));
@@ -1050,21 +2143,35 @@ function Page() {
     return () => window.clearInterval(timer);
   }, [refreshMs, loadDashboard]);
   useEffect(() => {
+    let seq = 0;
     const loadModel = async () => {
+      const request = ++seq;
       try {
         const response = await api.get("/api/default-model/resolved");
+        if (request !== seq) return;
         setCurrentModel({
           providerId: String(response.data?.provider_id || ""),
           modelId: String(response.data?.model_id || ""),
           error: ""
         });
       } catch {
-        setCurrentModel({ providerId: "", modelId: "", error: "\u672A\u914D\u7F6E" });
+        if (request === seq) setCurrentModel({ providerId: "", modelId: "", error: "\u672A\u914D\u7F6E" });
       }
     };
     void loadModel();
-    const timer = window.setInterval(() => void loadModel(), 6e4);
-    return () => window.clearInterval(timer);
+    const event = "aegisops:default-model-changed";
+    const refresh = () => {
+      if (!document.hidden) void loadModel();
+    };
+    window.addEventListener(event, refresh);
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(refresh, 6e4);
+    return () => {
+      seq++;
+      window.clearInterval(timer);
+      window.removeEventListener(event, refresh);
+      window.removeEventListener("focus", refresh);
+    };
   }, []);
   const launchJudgement = useCallback(async (row, secondRound = false) => {
     const launchKey = `${rowKey(row)}:${secondRound ? 2 : 1}`;
@@ -1260,9 +2367,9 @@ function Page() {
         params: { view: "list", status: "all", search: prefix, limit: 100 }
       });
       const sessions = Array.isArray(response.data) ? response.data : [];
-      const matches = sessions.filter((item) => String(item?.title || "").startsWith(prefix)).sort((a, b) => Number(b?.time?.updated || b?.time?.created || 0) - Number(a?.time?.updated || a?.time?.created || 0));
-      if (!matches.length || !matches[0]?.id) throw new Error("\u672A\u627E\u5230\u8BE5 IP \u7684 AegisOps \u7814\u5224\u4F1A\u8BDD");
-      window.location.assign(`/sessions?session=${encodeURIComponent(matches[0].id)}`);
+      const matches2 = sessions.filter((item) => String(item?.title || "").startsWith(prefix)).sort((a, b) => Number(b?.time?.updated || b?.time?.created || 0) - Number(a?.time?.updated || a?.time?.created || 0));
+      if (!matches2.length || !matches2[0]?.id) throw new Error("\u672A\u627E\u5230\u8BE5 IP \u7684 AegisOps \u7814\u5224\u4F1A\u8BDD");
+      window.location.assign(`/sessions?session=${encodeURIComponent(matches2[0].id)}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "\u7814\u5224\u5DE5\u4F5C\u53F0\u6253\u5F00\u5931\u8D25");
     }
@@ -1273,8 +2380,11 @@ function Page() {
     if (rightTime !== leftTime) return rightTime - leftTime;
     return String(left.ip).localeCompare(String(right.ip));
   }), [tdp.rows]);
-  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-  const pageRows = rows.slice((page - 1) * pageSize, page * pageSize);
+  const brand = reviewBrand(reviewTarget || currentModel);
+  const activeRangeKey = timeMode === "custom" ? `custom:${customStart}:${customEnd}` : `preset:${minutes}`;
+  const { matches, toolbar, active: searching } = useAlertSearch(rows, reviewEnglish(), () => setPage(1), downloadCsv, threatTypeLabel, severityLabel, tdp.totalRows ?? rows.length);
+  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+  const pageRows = matches.slice((page - 1) * pageSize, page * pageSize);
   const done = rows.filter((r) => r.ai_status === "done").length;
   const pending = rows.filter((r) => r.ai_status === "pending").length;
   const detail = detailIp ? rows.find((r) => rowKey(r) === detailIp) : void 0;
@@ -1287,12 +2397,12 @@ function Page() {
     ["AI \u7814\u5224\u7387", rows.length ? `${(done / rows.length * 100).toFixed(1)}%` : "0.0%"]
   ];
   const metricCards = [
-    { label: "\u6C47\u603B\u653B\u51FB", value: cards[0][1], hint: "\u5F53\u524D\u65F6\u95F4\u8303\u56F4\u4E8B\u4EF6\u603B\u91CF", icon: "activity", accent: C.blue, soft: C.blueDark },
-    { label: "\u8BBE\u5907\u544A\u8B66", value: cards[1][1], hint: "\u5DF2\u63A5\u5165\u8BBE\u5907\u544A\u8B66\u6C47\u603B", icon: "shield", accent: C.cyan, soft: C.cyanDark },
-    { label: "\u653B\u51FB IP \u6570", value: cards[2][1], hint: "\u6309\u653B\u51FB\u6E90\u53BB\u91CD\u7EDF\u8BA1", icon: "chart", accent: C.red, soft: C.redDark },
-    { label: "AI \u5DF2\u7814\u5224", value: cards[3][1], hint: "\u5DF2\u5F62\u6210\u5904\u7F6E\u5EFA\u8BAE", icon: "bot", accent: C.green, soft: C.greenDark },
-    { label: "AI \u7814\u5224\u4E2D", value: cards[4][1], hint: "\u6B63\u5728\u6392\u961F\u6216\u8FD0\u884C", icon: "spark", accent: C.orange, soft: C.orangeDark },
-    { label: "AI \u7814\u5224\u7387", value: cards[5][1], hint: "\u5B8C\u6210\u6570 / \u653B\u51FB IP \u6570", icon: "clock", accent: C.blue, soft: C.blueDark }
+    { label: "\u6C47\u603B\u653B\u51FB", value: cards[0][1], icon: "activity", accent: C.blue, soft: C.blueDark },
+    { label: "\u8BBE\u5907\u544A\u8B66", value: cards[1][1], icon: "shield", accent: C.cyan, soft: C.cyanDark },
+    { label: "\u653B\u51FB IP \u6570", value: cards[2][1], icon: "chart", accent: C.red, soft: C.redDark },
+    { label: "AI \u5DF2\u7814\u5224", value: cards[3][1], icon: "bot", accent: C.green, soft: C.greenDark },
+    { label: "AI \u7814\u5224\u4E2D", value: cards[4][1], icon: "spark", accent: C.orange, soft: C.orangeDark },
+    { label: "AI \u7814\u5224\u7387", value: cards[5][1], icon: "clock", accent: C.blue, soft: C.blueDark }
   ];
   const timeControlValue = timeMode === "custom" ? "\u81EA\u5B9A\u4E49\u65F6\u95F4" : TIME_PRESETS.find((item) => item.minutes === minutes)?.label || "\u6700\u8FD12\u5C0F\u65F6";
   const syncText = error ? "\u8FDE\u63A5\u5F02\u5E38" : loading ? "\u540C\u6B65\u4E2D" : refreshMs ? "\u5DF2\u540C\u6B65" : "\u624B\u52A8\u5237\u65B0";
@@ -1379,6 +2489,38 @@ function Page() {
       /* @__PURE__ */ jsx("a", { href: "/contracts/webui/workspaces/tdp_ai/ai", "aria-current": void 0, style: { padding: "7px 18px", borderRadius: 10, textDecoration: "none", fontSize: 13, fontWeight: 600, background: "transparent", color: C.textMuted }, children: ui("\u6B63\u5F0F\u7814\u5224") }),
       /* @__PURE__ */ jsx("a", { href: "/contracts/webui/workspaces/tdp_ai/ai-demo", "aria-current": "page", style: { padding: "7px 18px", borderRadius: 10, textDecoration: "none", fontSize: 13, fontWeight: 600, background: "#edf4e5", color: "#526e3d" }, children: ui("\u6F14\u793A\u5E73\u53F0") })
     ] }),
+    /* @__PURE__ */ jsx("style", { children: reviewStyles }),
+    /* @__PURE__ */ jsx("style", { children: `.rv-summary-strip{container:overview / inline-size;min-width:0}.rv-top{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(280px,1fr) minmax(340px,1.25fr);gap:12px}.rv-top>section{background:var(--dt-panel);border:1px solid var(--dt-border);border-radius:15px;box-shadow:var(--dt-shadow);padding:14px;min-width:0}.rv-top h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--dt-text);font-size:14px;font-weight:700}.rv-top h2 small{min-width:0;max-width:68%;margin-left:auto;font-size:11px;font-weight:500;color:var(--dt-text-mid);font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rv-top-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.rv-top .dt-metric{min-height:69px!important;min-width:0;box-shadow:none!important;border:none!important;padding:8px!important;border-radius:10px!important;display:flex!important;flex-direction:column;justify-content:space-between;gap:4px!important}.rv-top .dt-metric>div:first-child{gap:2px!important;font-size:12px}.rv-top .dt-metric>div:first-child>div{font-size:12px!important}.rv-top .dt-metric>div:last-child>div:first-child{font-size:clamp(19px,1.6cqw,27px)!important;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.rv-top .rv-mark{width:22px;height:22px;border-radius:7px}.rv-top .rv-mark svg{width:16px;height:16px}.rv-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;min-height:69px}.rv-ai-controls{grid-template-columns:minmax(124px, .72fr) minmax(0,1.33fr)}.rv-controls>div,.rv-controls>button{min-width:0;border:none!important;background:none!important;border-radius:0!important;padding:6px 10px!important}.rv-controls>:first-child{padding-left:0!important}.rv-controls>:last-child:not(dialog){border-left:1px solid var(--dt-border)!important;padding-right:0!important}.rv-controls [data-current-model-brand]{flex-direction:row!important;align-items:center!important;gap:8px!important}.rv-controls [data-current-model-brand]>span:first-child{width:34px!important;height:34px!important}
+.rv-top>section.rv-brand-panel{
+ --brand-ink:color-mix(in srgb,var(--model-hue) 72%,var(--dt-text));
+ --brand-muted:color-mix(in srgb,var(--model-hue) 42%,var(--dt-text));
+ --brand-edge:color-mix(in srgb,var(--model-hue) 32%,var(--dt-panel));
+ background:linear-gradient(112deg,color-mix(in srgb,var(--model-hue) 15%,var(--dt-panel)),color-mix(in srgb,var(--model-hue) 6%,var(--dt-panel)));
+ border-color:var(--brand-edge);box-shadow:0 4px 14px color-mix(in srgb,var(--model-hue) 9%,transparent);
+}
+[data-aegisops-theme=dark] .rv-top>section.rv-brand-panel{
+ --brand-ink:color-mix(in srgb,var(--model-hue) 48%,white);
+ --brand-muted:color-mix(in srgb,var(--model-hue) 28%,var(--dt-text));
+ background:linear-gradient(112deg,color-mix(in srgb,var(--model-hue) 24%,var(--dt-panel)),color-mix(in srgb,var(--model-hue) 10%,var(--dt-panel)));
+}
+.rv-brand-panel h2{color:var(--brand-ink)}.rv-brand-panel h2 small{color:var(--brand-muted)}
+.rv-brand-panel .rv-mark{background:color-mix(in srgb,var(--model-hue) 16%,var(--dt-panel))!important}
+.rv-brand-panel .rv-mark stop:first-child{stop-color:color-mix(in srgb,var(--model-hue) 62%,white)}
+.rv-brand-panel .rv-mark stop:last-child{stop-color:var(--model-hue)}
+.rv-brand-panel [role=switch]>span:first-child>span:first-child{color:var(--brand-muted)!important}
+.rv-brand-panel [role=switch]>span:first-child>span:last-child{color:var(--brand-ink)!important}
+.rv-brand-panel [role=switch]>span:last-child{background:var(--brand-edge)!important}
+.rv-brand-panel [role=switch][aria-checked=true]>span:last-child{background:var(--model-hue)!important;box-shadow:0 2px 8px var(--brand-edge)}
+.rv-brand-panel [role=switch]:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
+
+.rv-controls [data-current-model-brand]{background:color-mix(in srgb,var(--model-hue) 4%,var(--dt-panel))!important;border:1px solid var(--brand-edge)!important;border-radius:12px!important;padding:8px!important;min-height:0;align-self:center;margin-left:5px}
+.rv-controls [data-current-model-brand]>span:first-child{background:white!important;border-radius:10px!important}
+.rv-controls [role=switch]>span:nth-child(2){flex-shrink:0;transform:scale(.83);transform-origin:right}.rv-controls [role=switch]>span:first-child{white-space:nowrap}.rv-controls [aria-haspopup=listbox]{max-width:100%}.rv-top .rv-settings{position:relative;z-index:4}.rv-settings:focus-within{z-index:16}
+@container overview (max-width:1499px){.rv-top{grid-template-columns:1fr 1.2fr}.rv-top>section:first-child{grid-column:1/-1}.rv-top .dt-metric>div:last-child>div:first-child{font-size:23px!important}}
+@container overview (max-width:780px){.rv-top{grid-template-columns:minmax(0,1fr)}.rv-top-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rv-controls{min-height:64px}.rv-settings [aria-expanded]+div{max-width:calc(100vw - 74px)}}
+@container overview (max-width:490px){.rv-top-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rv-top .dt-metric{min-height:66px!important}.rv-ai-controls{grid-template-columns:1fr}.rv-ai-controls>:last-child:not(dialog){border-left:none!important;border-top:1px solid var(--dt-border)!important;padding-left:0!important}}
+[data-tdp-table-scroll] table :is(th,td){text-align:center!important;vertical-align:middle!important;padding-inline:10px!important;font-variant-numeric:tabular-nums}[data-tdp-table-scroll] table :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(5)){text-align:left!important;padding-inline:15px!important}[data-tdp-table-scroll] .rv-device{display:inline-flex;max-width:100%;text-align:left;vertical-align:middle;width:min(148px,100%)}[data-tdp-table-scroll] .rv-device>div{flex:1}[data-tdp-table-scroll] .rv-time{vertical-align:middle;justify-items:center}[data-tdp-table-scroll] td button{vertical-align:middle}[data-tdp-table-scroll] tr[data-vendor] td>div{overflow:hidden;text-overflow:ellipsis}
+` }),
     /* @__PURE__ */ jsxs("header", { style: topbarStyle, children: [
       /* @__PURE__ */ jsxs("div", { style: brandStyle, children: [
         /* @__PURE__ */ jsxs("div", { style: { position: "relative" }, children: [
@@ -1387,15 +2529,16 @@ function Page() {
           brandLogo.logo && /* @__PURE__ */ jsx("button", { type: "button", "aria-label": ui("\u6062\u590D\u9ED8\u8BA4 Logo"), title: ui("\u6062\u590D\u9ED8\u8BA4 Logo"), onClick: brandLogo.resetLogo, style: resetLogoButtonStyle, children: "\xD7" })
         ] }),
         /* @__PURE__ */ jsxs("div", { style: { minWidth: 0 }, children: [
+          /* @__PURE__ */ jsx("div", { style: { color: C.textDim, fontSize: 10, letterSpacing: ".16em", fontWeight: 700, lineHeight: 1.4 }, children: "AI ALERT TRIAGE" }),
           /* @__PURE__ */ jsx("h1", { style: brandTitleStyle, children: /* @__PURE__ */ jsxs("button", { type: "button", onClick: renamePlatform, title: ui("\u70B9\u51FB\u81EA\u5B9A\u4E49\u5E73\u53F0\u540D\u79F0"), "aria-label": ui("\u4FEE\u6539\u5E73\u53F0\u540D\u79F0"), style: { font: "inherit", color: "inherit", background: "none", border: 0, padding: 0, cursor: "pointer", textAlign: "left" }, children: [
             brandName === "AI \u7814\u5224\u5E73\u53F0" ? ui(brandName) : brandName,
             " \xB7 ",
             ui("\u6F14\u793A")
-          ] }) }),
-          /* @__PURE__ */ jsx("div", { style: { marginTop: 4, color: C.textDim, fontSize: 12, fontWeight: 600 }, children: ui("\u56FA\u5B9A\u6837\u4F8B\u6570\u636E \xB7 \u53EA\u8BFB\u6F14\u793A \xB7 \u4E0D\u8FDE\u63A5\u751F\u4EA7\u73AF\u5883\u7684\u6001\u52BF\u611F\u77E5\u544A\u8B66\u6570\u636E\u6E90") })
+          ] }) })
         ] })
       ] }),
       /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: isMobile ? "flex-start" : "flex-end" }, children: [
+        /* @__PURE__ */ jsx(DailyButton, { en: reviewEnglish(), demo: true, disabled: loading || !!error || tdp.filterKey !== activeRangeKey, rows, start: tdp.start_time, end: tdp.end_time, events: Number(cards[0][1]), total: tdp.totalRows ?? rows.length }),
         /* @__PURE__ */ jsxs("button", { type: "button", className: "review-atlas-entry", onClick: () => void askAlertAI(), style: { ...secondaryButton, color: "#526d42", borderColor: "#d8e4cc", background: "#f3f7ee" }, children: [
           /* @__PURE__ */ jsx(Icon, { name: "spark", size: 15 }),
           ui("Atlas\u5FEB\u901F\u63A5\u5165\u4F7F\u7528")
@@ -1404,10 +2547,6 @@ function Page() {
           /* @__PURE__ */ jsx("span", { style: { ...statusDotStyle, background: error ? C.red : loading ? C.orange : C.green } }),
           ui(syncText)
         ] }),
-        /* @__PURE__ */ jsxs("span", { className: "review-time-chip", style: chipStyle, children: [
-          /* @__PURE__ */ jsx(Icon, { name: "clock", size: 16 }),
-          error || fmtTime(updatedAt)
-        ] }),
         /* @__PURE__ */ jsxs("button", { type: "button", className: "review-refresh", title: ui("\u7ACB\u5373\u5237\u65B0"), onClick: () => void loadDashboard(), style: primaryButton, children: [
           /* @__PURE__ */ jsx(Icon, { name: "refresh", size: 16 }),
           ui(loading ? "\u5237\u65B0\u4E2D" : "\u5237\u65B0")
@@ -1415,81 +2554,97 @@ function Page() {
       ] })
     ] }),
     /* @__PURE__ */ jsx("div", { style: { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16, padding: isMobile ? 12 : "20px 28px 32px", alignItems: "start", minHeight: "calc(100vh - 68px)" }, children: /* @__PURE__ */ jsxs("main", { className: "dt-dashboard-main", style: { display: "grid", gap: 14, minWidth: 0 }, children: [
-      /* @__PURE__ */ jsx("section", { style: { padding: 0 }, children: /* @__PURE__ */ jsxs("div", { "data-tdp-controls": true, style: { display: "grid", gridTemplateColumns: isMobile ? "minmax(0, 1fr)" : isCompact ? "repeat(2, minmax(0, 1fr))" : "1.05fr .8fr .95fr 1fr 1.15fr", gap: 12, alignItems: "stretch" }, children: [
-        /* @__PURE__ */ jsxs("div", { style: { ...syncFieldStyle, position: "relative", padding: 0 }, children: [
-          /* @__PURE__ */ jsxs("button", { type: "button", "aria-label": ui("\u65F6\u95F4\u8303\u56F4"), "aria-expanded": timePickerOpen, onClick: () => {
-            setDraftStart(customStart);
-            setDraftEnd(customEnd);
-            setTimePickerOpen((open) => !open);
-          }, style: { width: "100%", height: "100%", minHeight: 58, border: "none", background: "transparent", color: C.text, textAlign: "left", cursor: "pointer", padding: "10px 12px" }, children: [
-            /* @__PURE__ */ jsx("span", { style: syncLabelStyle, children: ui("\u65F6\u95F4\u8303\u56F4") }),
-            /* @__PURE__ */ jsxs("span", { style: syncValueStyle, children: [
-              /* @__PURE__ */ jsx("span", { children: ui(timeControlValue) }),
-              /* @__PURE__ */ jsx("small", { children: "\u25BE" })
-            ] })
+      /* @__PURE__ */ jsx("div", { className: "rv-summary-strip", children: /* @__PURE__ */ jsxs("div", { className: "rv-top", children: [
+        /* @__PURE__ */ jsxs("section", { children: [
+          /* @__PURE__ */ jsxs("h2", { children: [
+            /* @__PURE__ */ jsx(ReviewMark, { kind: "chart" }),
+            reviewEnglish() ? "Overview" : "\u6001\u52BF\u6982\u89C8"
           ] }),
-          timePickerOpen && /* @__PURE__ */ jsxs("div", { style: { position: "absolute", right: isMobile ? "auto" : 0, left: isMobile ? 0 : "auto", top: "calc(100% + 8px)", zIndex: 80, width: isMobile ? "min(340px, calc(100vw - 42px))" : 360, boxSizing: "border-box", padding: 14, background: C.panel, border: `1px solid ${C.borderLight}`, borderRadius: 8, boxShadow: C.shadow }, children: [
-            /* @__PURE__ */ jsx("div", { style: { color: C.textMid, fontSize: 12, fontWeight: 650, marginBottom: 8 }, children: ui("\u5FEB\u6377\u65F6\u95F4") }),
-            /* @__PURE__ */ jsx("div", { style: { display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 13 }, children: TIME_PRESETS.map((item) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => {
-              setMinutes(item.minutes);
-              setTimeMode("preset");
-              saveTimeSetting("preset", item.minutes, customStart, customEnd);
-              setTimePickerOpen(false);
-            }, style: { padding: "7px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer", background: timeMode === "preset" && minutes === item.minutes ? C.blueDark : C.panelSoft, color: timeMode === "preset" && minutes === item.minutes ? C.blueLight : C.textMid, border: `1px solid ${timeMode === "preset" && minutes === item.minutes ? C.blue : C.border}` }, children: ui(item.label) }, item.minutes)) }),
-            /* @__PURE__ */ jsx("div", { style: { color: C.textMid, fontSize: 12, fontWeight: 650, marginBottom: 8 }, children: ui("\u81EA\u5B9A\u4E49\u65F6\u95F4") }),
-            /* @__PURE__ */ jsx(DateTimeField, { label: ui("\u5F00\u59CB\u65F6\u95F4"), value: draftStart, onChange: setDraftStart }),
-            /* @__PURE__ */ jsx("div", { style: { marginTop: 9 }, children: /* @__PURE__ */ jsx(DateTimeField, { label: ui("\u7ED3\u675F\u65F6\u95F4"), value: draftEnd, onChange: setDraftEnd }) }),
-            /* @__PURE__ */ jsxs("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 13 }, children: [
-              /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setTimePickerOpen(false), style: secondaryButton, children: ui("\u53D6\u6D88") }),
-              /* @__PURE__ */ jsx("button", { type: "button", onClick: () => {
-                const nextStart = draftStart;
-                const nextEnd = draftEnd;
-                const start = new Date(nextStart).getTime();
-                const end = new Date(nextEnd).getTime();
-                if (!nextStart || !nextEnd || Number.isNaN(start) || Number.isNaN(end) || end <= start) {
-                  setError("\u81EA\u5B9A\u4E49\u7ED3\u675F\u65F6\u95F4\u5FC5\u987B\u665A\u4E8E\u5F00\u59CB\u65F6\u95F4");
-                  return;
-                }
-                setCustomStart(nextStart);
-                setCustomEnd(nextEnd);
-                setTimeMode("custom");
-                saveTimeSetting("custom", minutes, nextStart, nextEnd);
-                setTimePickerOpen(false);
-              }, style: primaryButton, children: ui("\u5E94\u7528") })
+          /* @__PURE__ */ jsx("div", { className: "rv-top-grid", children: metricCards.map((card, index) => /* @__PURE__ */ jsxs("div", { className: "dt-metric", style: { ...metricStyle, animationDelay: index * 45 + "ms", background: index === 0 ? "var(--dt-accent-soft)" : C.panel }, children: [
+            /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
+              /* @__PURE__ */ jsx("div", { style: { ...labelStyle, color: C.textDim, fontWeight: 600 }, children: ui(card.label) }),
+              /* @__PURE__ */ jsx(ReviewMark, { kind: card.icon === "clock" ? "rate" : card.icon })
+            ] }),
+            /* @__PURE__ */ jsx("div", { style: { minWidth: 0 }, children: /* @__PURE__ */ jsx("div", { style: metricValueStyle, children: String(card.value) }) })
+          ] }, card.label)) })
+        ] }),
+        /* @__PURE__ */ jsxs("section", { className: "rv-settings", children: [
+          /* @__PURE__ */ jsxs("h2", { children: [
+            /* @__PURE__ */ jsx(ReviewMark, { kind: "clock" }),
+            reviewEnglish() ? "Monitoring" : "\u76D1\u63A7\u8BBE\u7F6E"
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "rv-controls", "data-tdp-controls": true, children: [
+            /* @__PURE__ */ jsxs("div", { style: { ...syncFieldStyle, position: "relative", padding: 0 }, children: [
+              /* @__PURE__ */ jsxs("button", { type: "button", "aria-label": ui("\u65F6\u95F4\u8303\u56F4"), "aria-expanded": timePickerOpen, onClick: () => {
+                setDraftStart(customStart);
+                setDraftEnd(customEnd);
+                setTimePickerOpen((open) => !open);
+              }, style: { width: "100%", height: "100%", minHeight: 58, border: "none", background: "transparent", color: C.text, textAlign: "left", cursor: "pointer", padding: "10px 12px" }, children: [
+                /* @__PURE__ */ jsx("span", { style: syncLabelStyle, children: ui("\u65F6\u95F4\u8303\u56F4") }),
+                /* @__PURE__ */ jsxs("span", { style: syncValueStyle, children: [
+                  /* @__PURE__ */ jsx("span", { children: ui(timeControlValue) }),
+                  /* @__PURE__ */ jsx("small", { children: "\u25BE" })
+                ] })
+              ] }),
+              timePickerOpen && /* @__PURE__ */ jsxs("div", { style: { position: "absolute", right: isMobile ? "auto" : 0, left: isMobile ? 0 : "auto", top: "calc(100% + 8px)", zIndex: 80, width: isMobile ? "min(340px, calc(100vw - 42px))" : 360, boxSizing: "border-box", padding: 14, background: C.panel, border: `1px solid ${C.borderLight}`, borderRadius: 8, boxShadow: C.shadow }, children: [
+                /* @__PURE__ */ jsx("div", { style: { color: C.textMid, fontSize: 12, fontWeight: 650, marginBottom: 8 }, children: ui("\u5FEB\u6377\u65F6\u95F4") }),
+                /* @__PURE__ */ jsx("div", { style: { display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 13 }, children: TIME_PRESETS.map((item) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => {
+                  setMinutes(item.minutes);
+                  setTimeMode("preset");
+                  saveTimeSetting("preset", item.minutes, customStart, customEnd);
+                  setTimePickerOpen(false);
+                }, style: { padding: "7px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer", background: timeMode === "preset" && minutes === item.minutes ? C.blueDark : C.panelSoft, color: timeMode === "preset" && minutes === item.minutes ? C.blueLight : C.textMid, border: `1px solid ${timeMode === "preset" && minutes === item.minutes ? C.blue : C.border}` }, children: ui(item.label) }, item.minutes)) }),
+                /* @__PURE__ */ jsx("div", { style: { color: C.textMid, fontSize: 12, fontWeight: 650, marginBottom: 8 }, children: ui("\u81EA\u5B9A\u4E49\u65F6\u95F4") }),
+                /* @__PURE__ */ jsx(DateTimeField, { label: ui("\u5F00\u59CB\u65F6\u95F4"), value: draftStart, onChange: setDraftStart }),
+                /* @__PURE__ */ jsx("div", { style: { marginTop: 9 }, children: /* @__PURE__ */ jsx(DateTimeField, { label: ui("\u7ED3\u675F\u65F6\u95F4"), value: draftEnd, onChange: setDraftEnd }) }),
+                /* @__PURE__ */ jsxs("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 13 }, children: [
+                  /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setTimePickerOpen(false), style: secondaryButton, children: ui("\u53D6\u6D88") }),
+                  /* @__PURE__ */ jsx("button", { type: "button", onClick: () => {
+                    const nextStart = draftStart;
+                    const nextEnd = draftEnd;
+                    const start = new Date(nextStart).getTime();
+                    const end = new Date(nextEnd).getTime();
+                    if (!nextStart || !nextEnd || Number.isNaN(start) || Number.isNaN(end) || end <= start) {
+                      setError("\u81EA\u5B9A\u4E49\u7ED3\u675F\u65F6\u95F4\u5FC5\u987B\u665A\u4E8E\u5F00\u59CB\u65F6\u95F4");
+                      return;
+                    }
+                    setCustomStart(nextStart);
+                    setCustomEnd(nextEnd);
+                    setTimeMode("custom");
+                    saveTimeSetting("custom", minutes, nextStart, nextEnd);
+                    setTimePickerOpen(false);
+                  }, style: primaryButton, children: ui("\u5E94\u7528") })
+                ] })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { style: syncFieldStyle, children: [
+              /* @__PURE__ */ jsx("span", { style: syncLabelStyle, children: ui("\u5237\u65B0\u9891\u7387") }),
+              /* @__PURE__ */ jsx(StyledSelect, { ariaLabel: ui("\u5237\u65B0\u9891\u7387"), value: refreshMs, options: [{ value: 5e3, label: "5\u79D2" }, { value: 3e4, label: "30\u79D2" }, { value: 6e4, label: "1\u5206\u949F" }, { value: 0, label: "\u5DF2\u5173\u95ED" }], onChange: setRefreshMs, buttonStyle: { minHeight: 24, padding: 0, background: "transparent", border: "none", color: C.text, fontSize: 15, justifyContent: "space-between" } })
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ jsxs("div", { style: syncFieldStyle, children: [
-          /* @__PURE__ */ jsx("span", { style: syncLabelStyle, children: ui("\u5237\u65B0\u9891\u7387") }),
-          /* @__PURE__ */ jsx(StyledSelect, { ariaLabel: ui("\u5237\u65B0\u9891\u7387"), value: refreshMs, options: [{ value: 5e3, label: "5\u79D2" }, { value: 3e4, label: "30\u79D2" }, { value: 6e4, label: "1\u5206\u949F" }, { value: 0, label: "\u5DF2\u5173\u95ED" }], onChange: setRefreshMs, buttonStyle: { minHeight: 24, padding: 0, background: "transparent", border: "none", color: C.text, fontSize: 15, justifyContent: "space-between" } })
-        ] }),
-        /* @__PURE__ */ jsxs("button", { type: "button", role: "switch", "aria-label": ui("AI\u81EA\u52A8\u7814\u5224"), "aria-checked": autoJudge, onClick: () => {
-          const next = !autoJudge;
-          setAutoJudge(next);
-          localStorage.setItem("datang-ai-v2-auto", next ? "1" : "0");
-        }, style: { ...syncFieldStyle, fontFamily: "inherit", flexDirection: "row", alignItems: "center", justifyContent: "space-between", color: C.text, cursor: "pointer" }, children: [
-          /* @__PURE__ */ jsxs("span", { children: [
-            /* @__PURE__ */ jsx("span", { style: syncLabelStyle, children: ui("AI\u81EA\u52A8\u7814\u5224") }),
-            /* @__PURE__ */ jsx("span", { style: { color: autoJudge ? C.blueLight : C.textDim, fontSize: 15, fontWeight: 700 }, children: ui(autoJudge ? "\u5DF2\u5F00\u542F" : "\u5DF2\u5173\u95ED") })
+        /* @__PURE__ */ jsxs("section", { className: "rv-brand-panel", style: { "--model-hue": brand.accent }, children: [
+          /* @__PURE__ */ jsxs("h2", { children: [
+            /* @__PURE__ */ jsx(ReviewMark, { kind: "bot" }),
+            reviewEnglish() ? "AI review" : "AI \u7814\u5224",
+            /* @__PURE__ */ jsx("small", { title: error || void 0, children: error || `${ui("\u6700\u8FD1\u66F4\u65B0")} ${fmtTime(updatedAt)}` })
           ] }),
-          /* @__PURE__ */ jsx("span", { style: { width: 48, height: 26, padding: 3, borderRadius: 999, background: autoJudge ? C.blue : C.borderLight, flex: "0 0 auto", display: "flex", justifyContent: autoJudge ? "flex-end" : "flex-start", transition: ".2s" }, children: /* @__PURE__ */ jsx("span", { style: { display: "block", width: 20, height: 20, borderRadius: "50%", background: "#fff", boxShadow: "0 3px 8px rgba(28,44,66,.18)" } }) })
-        ] }),
-        /* @__PURE__ */ jsx(CurrentModelCard, { model: currentModel }),
-        /* @__PURE__ */ jsxs("div", { style: { ...syncFieldStyle, borderColor: error ? C.red : C.border }, children: [
-          /* @__PURE__ */ jsx("span", { style: syncLabelStyle, children: ui(error ? "\u8FDE\u63A5\u5F02\u5E38" : "\u6700\u8FD1\u66F4\u65B0") }),
-          /* @__PURE__ */ jsx("span", { style: { color: error ? C.redLight : C.textMid, fontSize: 14, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: error || fmtTime(updatedAt) })
+          /* @__PURE__ */ jsxs("div", { className: "rv-controls rv-ai-controls", children: [
+            /* @__PURE__ */ jsxs("button", { type: "button", role: "switch", "aria-label": ui("AI\u81EA\u52A8\u7814\u5224"), "aria-checked": autoJudge, onClick: () => {
+              const next = !autoJudge;
+              setAutoJudge(next);
+              localStorage.setItem("datang-ai-v2-auto", next ? "1" : "0");
+            }, style: { ...syncFieldStyle, fontFamily: "inherit", flexDirection: "row", alignItems: "center", justifyContent: "space-between", color: C.text, cursor: "pointer" }, children: [
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx("span", { style: syncLabelStyle, children: ui("AI\u81EA\u52A8\u7814\u5224") }),
+                /* @__PURE__ */ jsx("span", { style: { color: autoJudge ? C.blueLight : C.textDim, fontSize: 15, fontWeight: 700 }, children: ui(autoJudge ? "\u5DF2\u5F00\u542F" : "\u5DF2\u5173\u95ED") })
+              ] }),
+              /* @__PURE__ */ jsx("span", { style: { width: 48, height: 26, padding: 3, borderRadius: 999, background: autoJudge ? C.blue : C.borderLight, flex: "0 0 auto", display: "flex", justifyContent: autoJudge ? "flex-end" : "flex-start", transition: ".2s" }, children: /* @__PURE__ */ jsx("span", { style: { display: "block", width: 20, height: 20, borderRadius: "50%", background: "#fff", boxShadow: "0 3px 8px rgba(28,44,66,.18)" } }) })
+            ] }),
+            /* @__PURE__ */ jsx(ReviewPicker, { fallback: currentModel, choice: reviewTarget, select: selectReviewTarget, en: reviewEnglish(), demo: true })
+          ] })
         ] })
       ] }) }),
-      /* @__PURE__ */ jsx("section", { style: { display: "grid", gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : isCompact ? "repeat(3, minmax(0, 1fr))" : "repeat(6, minmax(0, 1fr))", gap: 14 }, children: metricCards.map((card, index) => /* @__PURE__ */ jsxs("div", { className: "dt-metric", style: { ...metricStyle, animationDelay: index * 45 + "ms", background: index === 0 ? "var(--dt-accent-soft)" : C.panel }, children: [
-        /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
-          /* @__PURE__ */ jsx("div", { style: { ...labelStyle, color: C.textDim, fontWeight: 600 }, children: ui(card.label) }),
-          /* @__PURE__ */ jsx("div", { style: { ...metricIconStyle, background: "transparent", color: index === 0 ? C.greenLight : C.textMuted }, children: /* @__PURE__ */ jsx(Icon, { name: card.icon, size: 17 }) })
-        ] }),
-        /* @__PURE__ */ jsxs("div", { style: { minWidth: 0 }, children: [
-          /* @__PURE__ */ jsx("div", { style: metricValueStyle, children: String(card.value) }),
-          /* @__PURE__ */ jsx("div", { style: { ...hintStyle, marginTop: 7 }, children: ui(card.hint) })
-        ] })
-      ] }, card.label)) }),
       /* @__PURE__ */ jsxs("section", { style: { padding: 0 }, children: [
         /* @__PURE__ */ jsxs("div", { style: sectionHeadStyle, children: [
           /* @__PURE__ */ jsxs("div", { children: [
@@ -1514,30 +2669,19 @@ function Page() {
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs("section", { style: { ...panelStyle, height: 782, minHeight: 782, maxHeight: 782, boxSizing: "border-box", padding: 0, overflow: "hidden", display: "flex", flexDirection: "column" }, children: [
-        /* @__PURE__ */ jsxs("div", { style: { ...sectionHeadStyle, marginBottom: 0, padding: "20px 20px 14px", borderBottom: `1px solid ${C.border}`, flex: "0 0 auto" }, children: [
-          /* @__PURE__ */ jsxs("div", { style: { minWidth: 0 }, children: [
-            /* @__PURE__ */ jsx("h2", { style: sectionTitleStyle, children: ui("\u544A\u8B66\u4E8B\u4EF6\u5217\u8868") }),
-            /* @__PURE__ */ jsx("p", { style: sectionDescStyle, children: reviewEnglish() ? `${rows.length} alerts \xB7 ${pageSize} per page \xB7 Page ${page}/${pages}` : `\u5171 ${rows.length} \u6761 \xB7 \u6BCF\u9875 ${pageSize} \u6761 \xB7 \u7B2C ${page}/${pages} \u9875` })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { style: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }, children: [
-            /* @__PURE__ */ jsx(MiniStat, { icon: "shield", label: ui("\u544A\u8B66\u5217\u8868"), value: `${rows.length} \u4E2A\u7814\u5224\u4E8B\u4EF6` }),
-            /* @__PURE__ */ jsx(MiniStat, { icon: "bot", label: ui("AI\u7814\u5224"), value: `${done} \u5DF2\u5B8C\u6210 / ${pending} \u8FDB\u884C\u4E2D` }),
-            /* @__PURE__ */ jsxs("button", { onClick: () => downloadCsv(rows), style: secondaryButton, children: [
-              /* @__PURE__ */ jsx(Icon, { name: "download", size: 15 }),
-              ui("\u4E0B\u8F7D")
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsx("div", { "data-tdp-table-scroll": true, style: { overflow: "auto", flex: "1 1 auto", minHeight: 0, WebkitOverflowScrolling: "touch", scrollbarGutter: "stable" }, children: /* @__PURE__ */ jsxs("table", { style: { width: "100%", borderCollapse: "collapse", tableLayout: "fixed", minWidth: 1320 }, children: [
-          /* @__PURE__ */ jsx("colgroup", { children: ["12%", "7%", "14%", "17%", "11%", "11%", "8%", "8%", "12%"].map((width, index) => /* @__PURE__ */ jsx("col", { style: { width } }, index)) }),
-          /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsx("tr", { children: ["\u6700\u8FD1\u53D1\u73B0\u65F6\u95F4", "\u7C7B\u578B", "\u653B\u51FB\u8005IP/IOC", "\u5A01\u80C1\u540D\u79F0", "AI\u7814\u5224\u5EFA\u8BAE", "AI\u7814\u5224\u7ED3\u679C", "\u4E25\u91CD\u7EA7\u522B", "\u68C0\u51FA\u6B21\u6570", "\u64CD\u4F5C"].map((h) => /* @__PURE__ */ jsx("th", { style: { ...thStyle, textAlign: h === "\u68C0\u51FA\u6B21\u6570" ? "right" : "left" }, children: h }, h)) }) }),
+      /* @__PURE__ */ jsxs("section", { style: { ...panelStyle, minWidth: 0, boxSizing: "border-box", padding: 0, overflow: "visible", display: "flex", flexDirection: "column" }, children: [
+        toolbar,
+        /* @__PURE__ */ jsx("div", { "data-tdp-table-scroll": true, style: { maxHeight: 990, overflow: "auto", flex: "1 1 auto", minHeight: 0, WebkitOverflowScrolling: "touch", scrollbarGutter: "stable" }, children: /* @__PURE__ */ jsxs("table", { style: { width: "100%", borderCollapse: "collapse", tableLayout: "fixed", minWidth: 1500 }, children: [
+          /* @__PURE__ */ jsx("colgroup", { children: ["10%", "13%", "7%", "13%", "14%", "11%", "10%", "8%", "7%", "7%"].map((width, index) => /* @__PURE__ */ jsx("col", { style: { width } }, index)) }),
+          /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsx("tr", { children: ["\u6700\u8FD1\u53D1\u73B0\u65F6\u95F4", "\u5382\u5546\u8BBE\u5907", "\u7C7B\u578B", "\u653B\u51FB\u8005IP/IOC", "\u5A01\u80C1\u540D\u79F0", "AI\u7814\u5224\u5EFA\u8BAE", "AI\u7814\u5224\u7ED3\u679C", "\u4E25\u91CD\u7EA7\u522B", "\u68C0\u51FA\u6B21\u6570", "\u64CD\u4F5C"].map((h) => /* @__PURE__ */ jsx("th", { style: { ...thStyle, textAlign: "center" }, children: h === "\u5382\u5546\u8BBE\u5907" && reviewEnglish() ? "Vendor / device" : ui(h) }, h)) }) }),
           /* @__PURE__ */ jsxs("tbody", { children: [
-            pageRows.map((row, i) => {
+            pageRows.map((row) => {
               const severity = severityLabel(row.severity);
               const severityColor = severity === "\u4E25\u91CD" || severity === "\u9AD8\u5371" ? C.redLight : severity === "\u4E2D\u5371" ? C.orangeLight : C.textDim;
-              return /* @__PURE__ */ jsxs("tr", { style: { height: 58, background: i % 2 ? C.rowAlt : "transparent" }, children: [
-                /* @__PURE__ */ jsx("td", { title: fmtTime(row.last_time || row.first_time), style: { ...tdStyle, color: C.textMid, fontVariantNumeric: "tabular-nums" }, children: fmtTime(row.last_time || row.first_time) }),
+              const device = deviceOf(row, reviewEnglish());
+              return /* @__PURE__ */ jsxs("tr", { "data-vendor": device.vendor, style: { height: 93, "--rv-hue": device.color }, children: [
+                /* @__PURE__ */ jsx("td", { title: fmtTime(row.last_time || row.first_time), style: { ...tdStyle, color: C.textMid, fontVariantNumeric: "tabular-nums" }, children: /* @__PURE__ */ jsx(AlertTime, { ts: row.last_time || row.first_time }) }),
+                /* @__PURE__ */ jsx("td", { style: tdStyle, children: /* @__PURE__ */ jsx(DeviceCell, { row, en: reviewEnglish() }) }),
                 /* @__PURE__ */ jsx("td", { style: tdStyle, children: /* @__PURE__ */ jsx("span", { style: typeBadgeStyle, children: threatTypeLabel(row.threat_type) }) }),
                 /* @__PURE__ */ jsxs("td", { title: row.ioc || row.ip, style: { ...tdStyle, padding: "6px 14px", color: C.cyanLight, fontFamily: "Consolas, monospace", fontWeight: 700 }, children: [
                   /* @__PURE__ */ jsx("div", { style: { lineHeight: "14px" }, children: row.ioc || row.ip }),
@@ -1555,15 +2699,15 @@ function Page() {
                   " ",
                   severity
                 ] }) }),
-                /* @__PURE__ */ jsx("td", { style: { ...tdStyle, textAlign: "right", fontWeight: 750, color: row.count >= 50 ? C.redLight : C.text }, children: row.count }),
+                /* @__PURE__ */ jsx("td", { style: { ...tdStyle, textAlign: "center", fontWeight: 750, color: row.count >= 50 ? C.redLight : C.text }, children: row.count }),
                 /* @__PURE__ */ jsx("td", { style: tdStyle, children: /* @__PURE__ */ jsx("button", { type: "button", onClick: () => void openDetail(row), className: "dt-detail-button", style: detailLinkStyle, children: ui("\u67E5\u770B\u8BE6\u60C5") }) })
               ] }, rowKey(row));
             }),
-            rows.length > 0 && Array.from({ length: Math.max(0, 10 - pageRows.length) }, (_, index) => /* @__PURE__ */ jsx("tr", { "aria-hidden": "true", style: { height: 58, background: (pageRows.length + index) % 2 ? C.rowAlt : "transparent" }, children: /* @__PURE__ */ jsx("td", { colSpan: 9, style: { ...tdStyle, color: "transparent" }, children: "\xA0" }) }, `empty-row-${index}`))
+            matches.length > 0 && Array.from({ length: Math.max(0, 10 - pageRows.length) }, (_, index) => /* @__PURE__ */ jsx("tr", { "aria-hidden": "true", style: { height: 93, background: (pageRows.length + index) % 2 ? C.rowAlt : "transparent" }, children: /* @__PURE__ */ jsx("td", { colSpan: 10, style: { ...tdStyle, color: "transparent" }, children: "\xA0" }) }, `empty-row-${index}`))
           ] })
         ] }) }),
-        !rows.length && /* @__PURE__ */ jsx("div", { style: { padding: 38, textAlign: "center", color: C.textMuted }, children: loading ? "\u6B63\u5728\u83B7\u53D6\u8BBE\u5907\u544A\u8B66..." : error || "\u5F53\u524D\u65F6\u95F4\u8303\u56F4\u6682\u65E0\u6570\u636E" }),
-        /* @__PURE__ */ jsx("div", { style: { position: "relative", zIndex: 10, display: "flex", justifyContent: "flex-end", alignItems: "center", height: 64, minHeight: 64, maxHeight: 64, boxSizing: "border-box", padding: "10px 18px", borderTop: `1px solid ${C.border}`, background: C.panel, flex: "0 0 auto", overflow: "visible" }, children: /* @__PURE__ */ jsx(Pager, { current: page, total: pages, totalItems: rows.length, pageSize, onChange: setPage, onPageSizeChange: (nextPageSize) => {
+        !matches.length && /* @__PURE__ */ jsx("div", { style: { padding: 38, textAlign: "center", color: C.textMuted }, children: loading ? "\u6B63\u5728\u83B7\u53D6\u8BBE\u5907\u544A\u8B66..." : searching ? reviewEnglish() ? "No matching alerts" : "\u672A\u627E\u5230\u7B26\u5408\u6761\u4EF6\u7684\u544A\u8B66" : error || "\u5F53\u524D\u65F6\u95F4\u8303\u56F4\u6682\u65E0\u6570\u636E" }),
+        /* @__PURE__ */ jsx("div", { style: { position: "relative", zIndex: 10, display: "flex", justifyContent: "flex-end", alignItems: "center", height: 64, minHeight: 64, maxHeight: 64, boxSizing: "border-box", padding: "10px 18px", borderTop: `1px solid ${C.border}`, background: C.panel, flex: "0 0 auto", overflow: "visible" }, children: /* @__PURE__ */ jsx(Pager, { current: page, total: pages, totalItems: matches.length, pageSize, onChange: setPage, onPageSizeChange: (nextPageSize) => {
           setPageSize(nextPageSize);
           setPage(1);
         } }) })
@@ -1611,7 +2755,7 @@ function Page() {
 }
 var topbarStyle = { minHeight: 80, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, padding: "18px 28px", background: C.panel, borderBottom: `1px solid ${C.border}`, position: "sticky", top: 0, zIndex: 10, flexWrap: "wrap" };
 var brandStyle = { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 14, minWidth: 0 };
-var brandTitleStyle = { margin: 0, color: C.text, fontSize: 22, lineHeight: 1.3, fontWeight: 720, letterSpacing: 0 };
+var brandTitleStyle = { margin: "2px 0 0", color: C.text, fontSize: 24, lineHeight: 1.25, fontWeight: 700, letterSpacing: ".01em" };
 var brandLogoStyle = { minWidth: 44, height: 52, display: "grid", placeItems: "center", borderRadius: 0, padding: 0, background: "transparent", border: 0, boxShadow: "none" };
 var resetLogoButtonStyle = { position: "absolute", top: -7, right: -7, width: 18, height: 18, display: "grid", placeItems: "center", padding: 0, border: `1px solid ${C.border}`, borderRadius: "50%", background: C.panel, color: C.textDim, cursor: "pointer", fontSize: 14, lineHeight: 1 };
 var chipStyle = { minHeight: 32, maxWidth: "100%", boxSizing: "border-box", padding: "6px 10px", borderRadius: 6, border: `1px solid ${C.border}`, background: C.panelSoft, display: "inline-flex", alignItems: "center", gap: 8, overflowWrap: "anywhere", color: C.textDim, fontSize: 12 };
@@ -1621,9 +2765,7 @@ var syncFieldStyle = { minHeight: 58, border: `1px solid ${C.border}`, borderRad
 var syncLabelStyle = { display: "block", color: C.textDim, fontSize: 12, marginBottom: 4 };
 var syncValueStyle = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, color: C.text, fontSize: 15, fontWeight: 750, lineHeight: 1.1 };
 var metricStyle = { minHeight: 126, padding: "18px 16px", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "space-between", gap: 12, borderRadius: 8, border: `1px solid ${C.border}`, background: C.panel, boxShadow: C.shadow, minWidth: 0 };
-var metricIconStyle = { width: 28, height: 28, borderRadius: 6, display: "grid", placeItems: "center", flex: "0 0 auto" };
 var labelStyle = { color: C.textDim, fontSize: 12 };
-var hintStyle = { marginTop: 8, color: C.textMuted, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 var metricValueStyle = { fontSize: 30, lineHeight: 1.15, fontWeight: 720, fontVariantNumeric: "tabular-nums", color: C.text, marginTop: 10, overflow: "hidden", textOverflow: "ellipsis" };
 var sectionHeadStyle = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 14, flexWrap: "wrap" };
 var sectionTitleStyle = { margin: 0, color: C.text, fontSize: 16, lineHeight: 1.4, fontWeight: 700, letterSpacing: 0 };
@@ -1631,7 +2773,7 @@ var sectionDescStyle = { margin: "5px 0 0", color: C.textDim, fontSize: 12 };
 var legendStyle = { display: "flex", alignItems: "center", gap: 8, color: C.textDim, fontSize: 12, flexWrap: "wrap" };
 var legendDotStyle = { width: 10, height: 10, borderRadius: 999, flex: "0 0 auto" };
 var thStyle = { height: 52, boxSizing: "border-box", padding: "12px 14px", background: C.panelHead, color: C.textMid, borderBottom: `1px solid ${C.border}`, fontSize: 12, fontWeight: 750, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", position: "sticky", top: 0, zIndex: 1 };
-var tdStyle = { height: 58, boxSizing: "border-box", padding: "13px 14px", borderBottom: `1px solid ${C.border}`, color: C.textMid, fontSize: 12, verticalAlign: "middle", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+var tdStyle = { height: 93, boxSizing: "border-box", padding: "13px 14px", borderBottom: `1px solid ${C.border}`, color: C.textMid, fontSize: 12, verticalAlign: "middle", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 var typeBadgeStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 48, height: 24, padding: "0 8px", borderRadius: 4, fontSize: 12, fontWeight: 600, color: C.textMid, background: C.panelSoft };
 var aiResultBadgeStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 62, height: 28, padding: "0 12px", boxSizing: "border-box", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 12, fontWeight: 750, whiteSpace: "nowrap" };
 var detailLinkStyle = { minHeight: 30, padding: "4px 8px", border: "none", borderRadius: 5, background: "transparent", color: C.blueLight, fontSize: 12, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" };
@@ -1672,24 +2814,6 @@ var modalHead = { display: "flex", justifyContent: "space-between", alignItems: 
 var closeStyle = { width: 32, height: 32, display: "grid", placeItems: "center", flex: "0 0 auto", border: "none", borderRadius: 6, background: "transparent", color: C.textDim, cursor: "pointer", padding: 0 };
 var primaryButton = { minHeight: 36, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, background: "var(--dt-control)", color: "var(--dt-control-text)", border: "1px solid transparent", borderRadius: 8, padding: "0 14px", cursor: "pointer", fontSize: 13, fontWeight: 650, boxShadow: "0 3px 10px rgba(16,20,24,.16), inset 0 1px 0 rgba(255,255,255,.12)" };
 var secondaryButton = { minHeight: 36, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, background: C.panel, color: C.textMid, border: `1px solid ${C.borderLight}`, borderRadius: 8, padding: "0 13px", cursor: "pointer", fontSize: 13, fontWeight: 600, boxShadow: "0 1px 2px rgba(46,58,62,.04), inset 0 1px 0 rgba(255,255,255,.12)" };
-function MiniStat({ icon, label, value }) {
-  return /* @__PURE__ */ jsxs("div", { "data-tdp-stat": true, style: { minHeight: 44, display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 12px", borderRadius: 12, border: `1px solid ${C.border}`, background: C.panel, color: C.textMid }, children: [
-    /* @__PURE__ */ jsx("span", { "aria-hidden": "true", "data-review-mark": icon, style: { width: 30, height: 30, display: "grid", placeItems: "center", borderRadius: 9, flexShrink: 0, background: icon === "bot" ? "#955cff1a" : "#249eff1a" }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", width: "22", height: "22", focusable: "false", children: icon === "bot" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("path", { fill: "#a577ff", d: "M11 3h2v5h-2zM0 11h4v6H0zm20 0h4v6h-4z" }),
-      /* @__PURE__ */ jsx("circle", { cx: "12", cy: "3", r: "2.5", fill: "#a577ff" }),
-      /* @__PURE__ */ jsx("rect", { x: "2", y: "6", width: "20", height: "16", rx: "7", fill: "#8253ef" }),
-      /* @__PURE__ */ jsx("path", { d: "M8 12v3m8-3v3", stroke: "white", strokeWidth: "2.5", strokeLinecap: "round" })
-    ] }) : /* @__PURE__ */ jsxs(Fragment2, { children: [
-      /* @__PURE__ */ jsx("path", { fill: "#2476ee", d: "M12 1 22 5v6q0 8-10 12Q2 19 2 11V5Z" }),
-      /* @__PURE__ */ jsx("path", { fill: "#32bbff", d: "M12 1v22Q2 19 2 11V5Z" }),
-      /* @__PURE__ */ jsx("path", { d: "m7 11 3 3 6-6", stroke: "white", strokeWidth: "2.5", strokeLinecap: "round", strokeLinejoin: "round", fill: "none" })
-    ] }) }) }),
-    /* @__PURE__ */ jsxs("span", { style: { display: "grid", gap: 3, lineHeight: 1.25 }, children: [
-      /* @__PURE__ */ jsx("span", { style: { color: C.textMid, fontSize: 12, fontWeight: 500 }, children: label }),
-      /* @__PURE__ */ jsx("small", { style: { color: C.textDim, fontSize: 11, whiteSpace: "nowrap" }, children: value })
-    ] })
-  ] });
-}
 function DetailMetric({ label, value, danger = false }) {
   return /* @__PURE__ */ jsxs("div", { style: { minWidth: 0 }, children: [
     /* @__PURE__ */ jsx("div", { style: { color: C.textMuted, fontSize: 12 }, children: label }),
@@ -1789,6 +2913,7 @@ function OverviewTable({ row, paths }) {
     ["\u76EE\u6807", targets.join("\u3001") || (row.grouped_targets || []).join("\u3001") || "--"],
     ["\u544A\u8B66\u7C7B\u578B", threatTypeLabel(row.threat_type)],
     ["\u6700\u8FD1\u53D1\u73B0\u65F6\u95F4", fmtTime(row.last_time || row.first_time)],
+    ["\u5382\u5546\u8BBE\u5907", [deviceOf(row, reviewEnglish()).vendor, deviceOf(row, reviewEnglish()).name].join(" \xB7 ")],
     ["\u68C0\u51FA\u6B21\u6570", `${row.count || 0} \u6B21`],
     ["\u5904\u7F6E\u5BF9\u8C61", actionScopeLabel(row)]
   ];
@@ -1896,28 +3021,6 @@ function EvidenceSection({ title, items, tone }) {
       /* @__PURE__ */ jsx("span", { style: { ...checkStyle, color: C.textMuted, background: C.panelSoft }, children: index + 1 }),
       /* @__PURE__ */ jsx("span", { style: { minWidth: 0 }, children: evidenceText(item) })
     ] }, index)) : /* @__PURE__ */ jsx("div", { style: { color: C.textMuted, fontSize: 13 }, children: "\u65E0" }) })
-  ] });
-}
-function CurrentModelCard({ model }) {
-  const initial = modelBrand(model.modelId || ""), b = initial.id !== "custom" ? initial : modelBrand(model.providerId || "");
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [b.asset]);
-  return /* @__PURE__ */ jsxs("div", { "aria-label": "\u5F53\u524DAI\u6A21\u578B", "data-current-model-brand": b.id, title: model.modelId ? `${model.providerId}/${model.modelId}` : model.error, style: { ...syncFieldStyle, display: "flex", alignItems: "center", gap: 13, background: `linear-gradient(120deg,${b.soft},#fff)`, borderColor: `color-mix(in srgb, ${b.accent} 18%, white)` }, children: [
-    /* @__PURE__ */ jsx("span", { style: { width: 42, height: 42, display: "grid", placeItems: "center", flexShrink: 0, background: "#ffffffb0", borderRadius: 10, padding: 6 }, children: b.asset && !failed ? /* @__PURE__ */ jsx("img", { src: "/model-logos/" + b.asset + ".svg", alt: b.name + " Logo", onError: () => setFailed(true), style: { width: "100%", height: "100%", objectFit: "contain" } }) : /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 32 32", fill: b.accent, width: "28", height: "28", children: [
-      /* @__PURE__ */ jsx("path", { d: "M16 2 29 9v14l-13 7L3 23V9Zm0 6-8 4v8l8 4 8-4v-8Z", fillRule: "evenodd" }),
-      /* @__PURE__ */ jsx("path", { d: "m16 11 5 3v5l-5 3-5-3v-5Z" })
-    ] }) }),
-    /* @__PURE__ */ jsxs("div", { style: { minWidth: 0 }, children: [
-      /* @__PURE__ */ jsxs("span", { style: { ...syncLabelStyle, fontSize: 11 }, children: [
-        "\u5F53\u524D AI \u6A21\u578B \xB7 ",
-        b.name
-      ] }),
-      /* @__PURE__ */ jsx("span", { style: { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: b.accent, fontSize: 15, fontWeight: 650, marginTop: 3 }, children: model.modelId || model.error || "\u8BFB\u53D6\u4E2D" }),
-      model.providerId && /* @__PURE__ */ jsxs("small", { style: { display: "block", color: C.textMuted, fontSize: 11, marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: [
-        "\u63A5\u5165\u6E20\u9053 \xB7 ",
-        model.providerId
-      ] })
-    ] })
   ] });
 }
 

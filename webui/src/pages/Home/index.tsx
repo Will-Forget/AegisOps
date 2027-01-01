@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import ModuleEmblem from '@/components/common/ModuleEmblem';
 import { ArrowRight, Check, RefreshCw, Plus, Pause, Play } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { useAuth } from '@/contexts/AuthContext';
 import { useStats } from '@/hooks/useStats';
 import { taskAPI, type TaskExecution, type DashboardCounts } from '@/api/task';
 import { DAY, taskTrend } from './trends';
@@ -28,7 +27,6 @@ export default function Home() {
   const reducedMotion = useSyncExternalStore(subscribeToMotionPreference, systemReducesMotion, () => true);
   const [gaugeMotionOverride, setGaugeMotionOverride] = useState<boolean | null>(null);
   const gaugeMotion = gaugeMotionOverride ?? !reducedMotion;
-  const { user } = useAuth();
   const { stats, error: statsError, refetch } = useStats();
   const [days, setDays] = useState(7);
   const [tasks, setTasks] = useState<TaskExecution[]>([]);
@@ -69,8 +67,6 @@ export default function Home() {
   const trend = taskTrend(tasks, days, now, locale);
   const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
   const recent = tasks.filter(t => Date.parse(t.startedAt || '') >= todayStart.getTime()).slice(0, 6);
-  const hour = new Date(now).getHours();
-  const greeting = t(hour < 6 ? 'greetingLate' : hour < 12 ? 'greetingMorning' : hour < 18 ? 'greetingAfternoon' : 'greetingEvening');
   const value = (n: number | undefined) => n === undefined ? '—' : n.toLocaleString(locale);
   const resources = [
     { label: t('agent'), value: stats?.agents.total, to: '/agents', icon: 'agent' },
@@ -89,7 +85,7 @@ export default function Home() {
     <AreaChart data={trend.points} margin={{ top: 18, right: 12, left: -24, bottom: 0 }}><defs><linearGradient id="task-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--skin-accent,#97c961)" stopOpacity={0.32} /><stop offset="100%" stopColor="var(--skin-accent,#97c961)" stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="2 6" vertical={false} stroke="var(--aegis-grid)" /><XAxis dataKey="label" axisLine={false} tickLine={false} minTickGap={42} tick={{ fill: 'rgb(var(--ui-muted))', fontSize: 10 }} /><YAxis allowDecimals={false} axisLine={false} tickLine={false} domain={[0, (max: number) => Math.max(2, max)]} tick={{ fill: 'rgb(var(--ui-muted))', fontSize: 10 }} /><Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} formatter={(v: number) => [v, t('executions')]} /><Area type="monotone" dataKey="count" stroke="var(--skin-accent,#7fa957)" strokeWidth={2.5} fill="url(#task-area)" activeDot={{ r: 5, stroke: '#fff', strokeWidth: 3 }} /></AreaChart>
   }</ResponsiveContainer>;
   return <div className="aegis-dashboard" aria-busy={busy}>
-    <header className="aegis-dashboard-heading"><div className="aegis-dashboard-identity min-w-0"><ModuleEmblem kind="home" /><div className="min-w-0"><p>{new Date(now).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</p><h1>{user?.username ? t('welcomeUser', { greeting, user: user.username }) : t('welcome')}</h1><span>{t('subtitle')}</span></div></div><Link className="aegis-dashboard-primary" to="/sessions" state={{ skipLastSelectedSessionRestore: true }}><Plus size={15} />{t('startChat')}</Link></header>
+    <header className="aegis-dashboard-heading"><div className="aegis-dashboard-identity min-w-0"><ModuleEmblem kind="home" /><div className="min-w-0"><p style={{fontSize:10,letterSpacing:'.16em',fontWeight:700,lineHeight:1.4,margin:0}}>AEGISOPS WORKSPACE</p><h1 style={{fontSize:24,lineHeight:1.25,fontWeight:700,margin:'2px 0 0',letterSpacing:'.01em'}}>{locale.startsWith('zh')?'御枢工作台':'Workspace'}</h1></div></div><Link className="aegis-dashboard-primary" to="/sessions" state={{ skipLastSelectedSessionRestore: true }}><Plus size={15} />{t('startChat')}</Link></header>
     {(error || statsError || partial) && <div className="aegis-dashboard-notice" role="status">{t(error || (partial ? 'partial' : 'statsUnavailable'))}{error && <button onClick={() => void refresh()}>{t('reload')}</button>}</div>}
     <div className="aegis-dashboard-grid">
       <section className="aegis-card aegis-trend"><div className="aegis-card-heading"><h2>{t('pulse')}</h2><div className="aegis-range" aria-label={t('trendRange')}>{[1, 7, 30].map(d => <button key={d} aria-pressed={days === d} onClick={() => setDays(d)}>{d === 1 ? t('hours') : t('days', { count: d })}</button>)}</div></div><div className="aegis-trend-content"><div className="aegis-trend-summary"><div className="aegis-big-number">{ready ? value(trend.current.length) : '—'}<small>{t('runs')}</small></div><p className="aegis-comparison"><span>{!ready ? '—' : trend.change === null ? (trend.previous === 0 && trend.current.length === 0 ? t('steady') : t('new')) : `${trend.change > 0 ? '+' : ''}${trend.change.toFixed(0)}%`}</span>{t('previous')}</p><div className="aegis-trend-facts"><div>{t('peak')}<strong>{ready ? trend.peak : '—'}</strong></div><div>{days === 1 ? t('hourly') : t('daily')}<strong>{ready ? trend.average.toFixed(1) : '—'}</strong></div><div>{t('range')}<strong>{period}</strong></div></div><div className="aegis-trend-actions"><Link className="aegis-dashboard-primary" to="/tasks">{t('viewTasks')}<ArrowRight size={14} /></Link><button disabled={busy} onClick={() => void refresh()}><RefreshCw size={14} className={busy ? 'motion-safe:animate-spin' : ''} />{t('refresh')}</button></div><span className="aegis-updated" aria-live="polite">{busy ? t('updating') : updated ? t('updatedAt', { time: new Date(updated).toLocaleTimeString(locale) }) : t('waitingData')}</span></div><div className="aegis-main-chart" role="img" aria-label={t('trendChart', { period, total: ready ? value(trend.current.length) : t('unknown') })}>{chart()}{!ready && <span className="aegis-chart-note">{busy ? t('loadingTrend') : t('noTrend')}</span>}</div></div></section>

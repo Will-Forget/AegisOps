@@ -1,3 +1,4 @@
+import { ProjectEmblem } from './ProjectEmblem';
 import WorkspaceGlyph from '@/components/common/WorkspaceGlyph';
 import ModelReasoningBadge from '@/components/common/ModelReasoningBadge';
 import ModelPreferencesDialog from '@/components/common/ModelPreferencesDialog';
@@ -15,8 +16,6 @@ import {
   Info,
   X,
   Check,
-  FolderGit2,
-  FolderPlus,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams, useParams } from 'react-router-dom';
@@ -2155,7 +2154,7 @@ export default function SessionPage() {
                   aria-label={t('projectPicker.title')}
                   aria-expanded={showProjectOptions}
                 >
-                  <FolderGit2 className="h-3 w-3 shrink-0" />
+                  <ProjectEmblem kind="project" />
                   <span className="truncate font-medium">{selectedProjectContextLabel}</span>
                   <ChevronDown className={`h-3 w-3 shrink-0 transition-transform ${showProjectOptions ? 'rotate-180' : ''}`} />
                 </button>
@@ -2181,9 +2180,9 @@ export default function SessionPage() {
                             : 'border-transparent text-[#4e5359] hover:bg-black/[0.04] hover:text-[#202328] dark:text-[#c3ccd6] dark:hover:bg-white/[0.06] dark:hover:text-white'
                         }`}
                       >
-                        <FolderGit2 className={`h-3.5 w-3.5 shrink-0 ${selectedProjectId === group.id ? 'text-[#789650] dark:text-[#bad69a]' : 'text-[#7b8087] dark:text-[#9aa7b4]'}`} />
+                        <ProjectEmblem kind="project" />
                         <span className="min-w-0 flex-1 truncate">{group.label}</span>
-                        {selectedProjectId === group.id && <Check className="h-3.5 w-3.5 shrink-0 text-[#789650] dark:text-[#bad69a]" />}
+                        {selectedProjectId === group.id && <ProjectEmblem kind="check" />}
                       </button>
                     ))}
                     <div className="mx-2 my-0.5 border-t border-black/[0.07] dark:border-white/[0.08]" />
@@ -2201,9 +2200,9 @@ export default function SessionPage() {
                           : 'border-transparent text-[#4e5359] hover:bg-black/[0.04] hover:text-[#202328] dark:text-[#c3ccd6] dark:hover:bg-white/[0.06] dark:hover:text-white'
                       }`}
                     >
-                      <X className={`h-3.5 w-3.5 shrink-0 ${selectedProjectId === TASK_SESSION_GROUP_ID ? 'text-[#789650] dark:text-[#bad69a]' : 'text-[#7b8087] dark:text-[#9aa7b4]'}`} />
+                      <ProjectEmblem kind="solo" />
                       <span className="min-w-0 flex-1 truncate">{t('projectPicker.none')}</span>
-                      {selectedProjectId === TASK_SESSION_GROUP_ID && <Check className="h-3.5 w-3.5 shrink-0 text-[#789650] dark:text-[#bad69a]" />}
+                      {selectedProjectId === TASK_SESSION_GROUP_ID && <ProjectEmblem kind="check" />}
                     </button>
                     <button
                       type="button"
@@ -2214,7 +2213,7 @@ export default function SessionPage() {
                       }}
                       className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-[#4e5359] transition-colors hover:bg-black/[0.04] hover:text-[#202328] dark:text-[#c3ccd6] dark:hover:bg-white/[0.06] dark:hover:text-white"
                     >
-                      <FolderPlus className="h-3.5 w-3.5 shrink-0 text-[#7b8087] dark:text-[#9aa7b4]" />
+                      <ProjectEmblem kind="create" />
                       <span>{t('projectPicker.create')}</span>
                     </button>
                   </div>

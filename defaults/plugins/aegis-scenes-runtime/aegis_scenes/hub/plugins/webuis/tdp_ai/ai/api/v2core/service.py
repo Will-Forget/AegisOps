@@ -4,7 +4,7 @@ import math
 import time
 from typing import Any
 
-from .aggregation import aggregate_attackers, aggregate_domain_alerts, annotate_scan_campaigns, build_trend
+from .aggregation import aggregate_attackers, aggregate_domain_alerts, annotate_scan_campaigns, build_trend, dashboard_trend
 from .client import TdpClient
 from .storage import NativeStore
 
@@ -54,7 +54,7 @@ class NativeTdpService:
                 "ai_pending": 0,
                 "ai_rate": 0.0,
             },
-            "trend": trend,
+            "trend": dashboard_trend(events, start_time, end_time),
             "rows": rows,
             "pagination": {
                 "page": min(page, pages),

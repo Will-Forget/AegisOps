@@ -265,3 +265,24 @@ def build_trend(
         "step_seconds": step,
         "summary": {"tdp": sum(values), "total": sum(values), "points": points},
     }
+
+
+def dashboard_trend(events, start_time: int, end_time: int):
+    """Chart buckets across the entire range, independent of storage granularity."""
+    from collections import Counter
+    span = end_time - start_time
+    if span <= 0:
+        raise ValueError('invalid time range')
+    values = [0] * 13
+    names = Counter()
+    for event in events:
+        ts = int(event.get('time') or 0)
+        if start_time <= ts <= end_time:
+            values[min(12, (ts-start_time)*13//span)] += 1
+            threat = event.get('threat')
+            name = (threat.get('name') if isinstance(threat,dict) else '') or event.get('threat.name') or event.get('threat_name')
+            names[str(name or '').strip()[:180] or '其他'] += 1
+    ticks = [start_time + (i*span+12)//13 for i in range(13)]
+    fmt = '%m-%d %H:%M' if span>=86400 else '%H:%M:%S' if span<780 else '%H:%M'
+    return dict(labels=[time.strftime(fmt,time.localtime(ts)) for ts in ticks],timestamps=ticks,tdp=values,total=values,
+                summary={'tdp':sum(values),'total':sum(values),'points':13},threats=names.most_common())

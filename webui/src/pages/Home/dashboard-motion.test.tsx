@@ -64,7 +64,7 @@ it('only breathes for a nonzero success sector as the selected period changes', 
   expect(lit()).toHaveLength(0);
   expect(unlit()).toHaveLength(60);
   await act(async () => { await i18n.changeLanguage('en-US'); });
-  expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Workspace' })).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Task pulse' })).toBeVisible();
   expect(screen.getByRole('button', { name: '24 hours' })).toHaveAttribute('aria-pressed', 'true');
   expect(container.querySelector('.aegis-dashboard-heading [data-module-emblem=home]')).toBeVisible();

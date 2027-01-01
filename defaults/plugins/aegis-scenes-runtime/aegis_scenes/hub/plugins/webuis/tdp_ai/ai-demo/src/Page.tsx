@@ -1,6 +1,8 @@
+import {useAlertSearch} from './AlertSearch';
+import { AlertTime, DeviceCell, DailyButton, ReviewMark, deviceOf, reviewStyles, type AlertSource } from './AlertPresentation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@aegisops/webui-contract-sdk';
-import {modelBrand} from './model-brands';
+import {ReviewPicker, reviewBrand, useReviewTarget} from './ReviewPicker';
 
 
 const reviewTranslations:Record<string,string>={"固定样例数据 · 只读演示 · 不连接生产环境的态势感知告警数据源":"Fixed sample data · Read-only demo · Not connected to a live situational awareness alert source","演示":"Demo","研判环境切换":"Review environment","正式研判":"Live review","演示平台":"Demo workspace","AI 研判平台":"AI review workspace","设备告警汇总、AI 研判与响应联动":"Device alert summary, AI review & response","更换 Logo":"Change logo","点击更换 Logo":"Change logo","恢复默认 Logo":"Reset logo","点击自定义平台名称":"Customize workspace name","修改平台名称":"Rename workspace","Atlas快速接入使用":"Atlas quick start","立即刷新":"Refresh now","刷新":"Refresh","刷新中":"Refreshing","连接异常":"Connection error","同步中":"Syncing","已同步":"Synced","手动刷新":"Manual refresh","时间范围":"Time range","快捷时间":"Quick ranges","自定义时间":"Custom range","开始时间":"Start time","结束时间":"End time","取消":"Cancel","应用":"Apply","刷新频率":"Refresh interval","5秒":"5 sec","30秒":"30 sec","1分钟":"1 min","已关闭":"Off","AI自动研判":"Automatic AI review","已开启":"On","最近更新":"Last update","汇总攻击":"Total attacks","当前时间范围事件总量":"Events in selected range","设备告警":"Device alerts","已接入设备告警汇总":"Alerts from connected devices","攻击 IP 数":"Source IPs","按攻击源去重统计":"Unique source addresses","AI 已研判":"Reviewed","已形成处置建议":"Recommendations available","AI 研判中":"In review","正在排队或运行":"Queued or running","AI 研判率":"Review rate","完成数 / 攻击 IP 数":"Completed / source IPs","外网攻击趋势":"External attack trend","告警次数":"Alert count","攻击类型分布":"Attack type distribution","当前时间范围内的告警占比":"Share of alerts in selected range","告警事件列表":"Alert register","告警列表":"Alerts","AI研判":"AI review","下载":"Download","最近30分钟":"Last 30 min","最近1小时":"Last 1 hour","最近2小时":"Last 2 hours","最近6小时":"Last 6 hours","最近12小时":"Last 12 hours","最近1天":"Last day","查看详情":"View details","研判详情分类":"Review details","分析摘要":"Summary","处置建议":"Recommendations","告警信息":"Alert information","证据评估":"Evidence assessment","支持证据":"Supporting evidence","反证与疑点":"Contradictions and uncertainties","核验范围":"Verification scope","缺失信息与取证限制":"Missing information & limitations","受影响目标":"Affected targets","关键 IOC":"Key IOCs","核心研判依据":"Key assessment evidence","核查与处置清单":"Review checklist","每页条数":"Rows per page","每页/10条":"10 per page","每页/20条":"20 per page","每页/50条":"50 per page"};
@@ -121,7 +123,7 @@ interface SourceLocation {
   country?: string; province?: string; city?: string; country_code?: string; area?: string;
   carrier?: string; display?: string; is_foreign?: boolean; known?: boolean; source?: string;
 }
-interface TdpRow {
+interface TdpRow extends AlertSource {
   ip: string; count: number; first_time?: number; last_time?: number; is_cdn?: boolean; is_exit?: boolean;
   row_key?: string; aggregation_type?: string; aggregation_key?: string; grouped_row_count?: number;
   grouped_ips?: string[]; grouped_targets?: string[]; grouped_ports?: string[]; sensor_direction?: string;
@@ -144,7 +146,7 @@ interface TdpRow {
   ai_human_checkpoints?: unknown[]; ai_progress?: string; ai_raw_output?: string; ai_error?: string;
   ai_task_key?: string; ai_session_id?: string; ai_workflow_id?: string; ai_execution_id?: string;
 }
-interface TdpData { rows: TdpRow[]; start_time: number; end_time: number; event_total?: number; }
+interface TdpData { totalRows?:number; filterKey?:string; rows: TdpRow[]; start_time: number; end_time: number; event_total?: number; }
 interface TrendData { labels?: string[]; tdp?: number[]; total?: number[]; summary?: Record<string, number>; }
 
 function loadSceneAssistant():Promise<any>{
@@ -504,7 +506,7 @@ function downloadCsv(rows: TdpRow[]) {
   const quote = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const columns: Array<[string, (row: TdpRow, index: number) => unknown]> = [
     ['#', (_r, i) => i + 1], ['最近发现时间', r => fmtTime(r.last_time || r.first_time)],
-    ['类型', r => threatTypeLabel(r.threat_type)], ['攻击者IP/IOC', r => r.ioc || r.ip],
+    ['厂商设备', r => {const d=deviceOf(r,reviewEnglish());return `${d.vendor} · ${d.name}`;}], ['类型', r => threatTypeLabel(r.threat_type)], ['攻击者IP/IOC', r => r.ioc || r.ip],
     ['威胁名称', r => r.threat_name || ''], ['AI研判建议', r => decisionLabel(r)],
     ['AI研判结果', r => aiLabel(r)], ['严重级别', r => severityLabel(r.severity)], ['检出次数', r => r.count],
     ['AI结论', r => r.ai_verdict || ''],
@@ -714,6 +716,7 @@ export default function Page() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState(0);
+  const [reviewTarget, selectReviewTarget] = useReviewTarget(true);
   const [currentModel, setCurrentModel] = useState({ providerId: '', modelId: '', error: '' });
   const requestSeq = useRef(0);
   const lastTrendRangeRef = useRef('');
@@ -740,9 +743,9 @@ export default function Page() {
       if (seq !== requestSeq.current) return;
       const latest = payload.data.tdp || { rows: [], start_time: 0, end_time: 0 };
       setTdp(current => ({
-        ...latest,
-        rows: (latest.rows || []).map((row: TdpRow) => mergeDashboardRow(
-          row,
+        ...latest, totalRows: Number(payload.pagination?.total ?? latest.rows?.length ?? 0), filterKey:trendRangeKey,
+        rows: (latest.rows || []).map((row: TdpRow, index:number) => mergeDashboardRow(
+          {...row, demoIndex:index},
           current.rows.find(item => rowKey(item) === rowKey(row)),
         )),
       }));
@@ -764,21 +767,28 @@ export default function Page() {
     return () => window.clearInterval(timer);
   }, [refreshMs, loadDashboard]);
   useEffect(() => {
+    let seq=0;
     const loadModel = async () => {
+      const request=++seq;
       try {
         const response = await api.get('/api/default-model/resolved');
+        if(request!==seq)return;
         setCurrentModel({
           providerId: String(response.data?.provider_id || ''),
           modelId: String(response.data?.model_id || ''),
           error: '',
         });
       } catch {
-        setCurrentModel({ providerId: '', modelId: '', error: '未配置' });
+        if(request===seq)setCurrentModel({ providerId: '', modelId: '', error: '未配置' });
       }
     };
     void loadModel();
-    const timer = window.setInterval(() => void loadModel(), 60000);
-    return () => window.clearInterval(timer);
+    const event='aegisops:default-model-changed';
+    const refresh=()=>{if(!document.hidden)void loadModel()};
+    window.addEventListener(event,refresh);
+    window.addEventListener('focus',refresh);
+    const timer = window.setInterval(refresh,60000);
+    return () => {seq++; window.clearInterval(timer);window.removeEventListener(event,refresh);window.removeEventListener('focus',refresh)};
   }, []);
 
   const launchJudgement = useCallback(async (row: TdpRow, secondRound = false) => {
@@ -983,8 +993,11 @@ export default function Page() {
     if (rightTime !== leftTime) return rightTime - leftTime;
     return String(left.ip).localeCompare(String(right.ip));
   }), [tdp.rows]);
-  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-  const pageRows = rows.slice((page - 1) * pageSize, page * pageSize);
+  const brand = reviewBrand(reviewTarget || currentModel);
+  const activeRangeKey = timeMode === 'custom' ? `custom:${customStart}:${customEnd}` : `preset:${minutes}`;
+  const {matches,toolbar,active:searching}=useAlertSearch(rows,reviewEnglish(),()=>setPage(1),downloadCsv,threatTypeLabel,severityLabel,tdp.totalRows??rows.length);
+  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+  const pageRows = matches.slice((page - 1) * pageSize, page * pageSize);
   const done = rows.filter(r => r.ai_status === 'done').length;
   const pending = rows.filter(r => r.ai_status === 'pending').length;
   const detail = detailIp ? rows.find(r => rowKey(r) === detailIp) : undefined;
@@ -994,12 +1007,12 @@ export default function Page() {
     ['AI 研判率', rows.length ? `${(done / rows.length * 100).toFixed(1)}%` : '0.0%'],
   ];
   const metricCards = [
-    { label: '汇总攻击', value: cards[0][1], hint: '当前时间范围事件总量', icon: 'activity', accent: C.blue, soft: C.blueDark },
-    { label: '设备告警', value: cards[1][1], hint: '已接入设备告警汇总', icon: 'shield', accent: C.cyan, soft: C.cyanDark },
-    { label: '攻击 IP 数', value: cards[2][1], hint: '按攻击源去重统计', icon: 'chart', accent: C.red, soft: C.redDark },
-    { label: 'AI 已研判', value: cards[3][1], hint: '已形成处置建议', icon: 'bot', accent: C.green, soft: C.greenDark },
-    { label: 'AI 研判中', value: cards[4][1], hint: '正在排队或运行', icon: 'spark', accent: C.orange, soft: C.orangeDark },
-    { label: 'AI 研判率', value: cards[5][1], hint: '完成数 / 攻击 IP 数', icon: 'clock', accent: C.blue, soft: C.blueDark },
+    { label: '汇总攻击', value: cards[0][1], icon: 'activity', accent: C.blue, soft: C.blueDark },
+    { label: '设备告警', value: cards[1][1], icon: 'shield', accent: C.cyan, soft: C.cyanDark },
+    { label: '攻击 IP 数', value: cards[2][1], icon: 'chart', accent: C.red, soft: C.redDark },
+    { label: 'AI 已研判', value: cards[3][1], icon: 'bot', accent: C.green, soft: C.greenDark },
+    { label: 'AI 研判中', value: cards[4][1], icon: 'spark', accent: C.orange, soft: C.orangeDark },
+    { label: 'AI 研判率', value: cards[5][1], icon: 'clock', accent: C.blue, soft: C.blueDark },
   ];
   const timeControlValue = timeMode === 'custom'
     ? '自定义时间'
@@ -1085,22 +1098,62 @@ export default function Page() {
 
     `}</style>
 <nav aria-label={ui("研判环境切换")} style={{display:"flex",gap:8,padding:"12px 24px",borderBottom:`1px solid ${C.border}`,background:C.panel}}><a href="/contracts/webui/workspaces/tdp_ai/ai" aria-current={undefined} style={{padding:"7px 18px",borderRadius:10,textDecoration:"none",fontSize:13,fontWeight:600,background:"transparent",color:C.textMuted}}>{ui("正式研判")}</a><a href="/contracts/webui/workspaces/tdp_ai/ai-demo" aria-current={"page"} style={{padding:"7px 18px",borderRadius:10,textDecoration:"none",fontSize:13,fontWeight:600,background:"#edf4e5",color:"#526e3d"}}>{ui("演示平台")}</a></nav>
+    <style>{reviewStyles}</style>
+    <style>{`.rv-summary-strip{container:overview / inline-size;min-width:0}.rv-top{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(280px,1fr) minmax(340px,1.25fr);gap:12px}.rv-top>section{background:var(--dt-panel);border:1px solid var(--dt-border);border-radius:15px;box-shadow:var(--dt-shadow);padding:14px;min-width:0}.rv-top h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--dt-text);font-size:14px;font-weight:700}.rv-top h2 small{min-width:0;max-width:68%;margin-left:auto;font-size:11px;font-weight:500;color:var(--dt-text-mid);font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rv-top-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.rv-top .dt-metric{min-height:69px!important;min-width:0;box-shadow:none!important;border:none!important;padding:8px!important;border-radius:10px!important;display:flex!important;flex-direction:column;justify-content:space-between;gap:4px!important}.rv-top .dt-metric>div:first-child{gap:2px!important;font-size:12px}.rv-top .dt-metric>div:first-child>div{font-size:12px!important}.rv-top .dt-metric>div:last-child>div:first-child{font-size:clamp(19px,1.6cqw,27px)!important;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.rv-top .rv-mark{width:22px;height:22px;border-radius:7px}.rv-top .rv-mark svg{width:16px;height:16px}.rv-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;min-height:69px}.rv-ai-controls{grid-template-columns:minmax(124px, .72fr) minmax(0,1.33fr)}.rv-controls>div,.rv-controls>button{min-width:0;border:none!important;background:none!important;border-radius:0!important;padding:6px 10px!important}.rv-controls>:first-child{padding-left:0!important}.rv-controls>:last-child:not(dialog){border-left:1px solid var(--dt-border)!important;padding-right:0!important}.rv-controls [data-current-model-brand]{flex-direction:row!important;align-items:center!important;gap:8px!important}.rv-controls [data-current-model-brand]>span:first-child{width:34px!important;height:34px!important}
+.rv-top>section.rv-brand-panel{
+ --brand-ink:color-mix(in srgb,var(--model-hue) 72%,var(--dt-text));
+ --brand-muted:color-mix(in srgb,var(--model-hue) 42%,var(--dt-text));
+ --brand-edge:color-mix(in srgb,var(--model-hue) 32%,var(--dt-panel));
+ background:linear-gradient(112deg,color-mix(in srgb,var(--model-hue) 15%,var(--dt-panel)),color-mix(in srgb,var(--model-hue) 6%,var(--dt-panel)));
+ border-color:var(--brand-edge);box-shadow:0 4px 14px color-mix(in srgb,var(--model-hue) 9%,transparent);
+}
+[data-aegisops-theme=dark] .rv-top>section.rv-brand-panel{
+ --brand-ink:color-mix(in srgb,var(--model-hue) 48%,white);
+ --brand-muted:color-mix(in srgb,var(--model-hue) 28%,var(--dt-text));
+ background:linear-gradient(112deg,color-mix(in srgb,var(--model-hue) 24%,var(--dt-panel)),color-mix(in srgb,var(--model-hue) 10%,var(--dt-panel)));
+}
+.rv-brand-panel h2{color:var(--brand-ink)}.rv-brand-panel h2 small{color:var(--brand-muted)}
+.rv-brand-panel .rv-mark{background:color-mix(in srgb,var(--model-hue) 16%,var(--dt-panel))!important}
+.rv-brand-panel .rv-mark stop:first-child{stop-color:color-mix(in srgb,var(--model-hue) 62%,white)}
+.rv-brand-panel .rv-mark stop:last-child{stop-color:var(--model-hue)}
+.rv-brand-panel [role=switch]>span:first-child>span:first-child{color:var(--brand-muted)!important}
+.rv-brand-panel [role=switch]>span:first-child>span:last-child{color:var(--brand-ink)!important}
+.rv-brand-panel [role=switch]>span:last-child{background:var(--brand-edge)!important}
+.rv-brand-panel [role=switch][aria-checked=true]>span:last-child{background:var(--model-hue)!important;box-shadow:0 2px 8px var(--brand-edge)}
+.rv-brand-panel [role=switch]:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
+
+.rv-controls [data-current-model-brand]{background:color-mix(in srgb,var(--model-hue) 4%,var(--dt-panel))!important;border:1px solid var(--brand-edge)!important;border-radius:12px!important;padding:8px!important;min-height:0;align-self:center;margin-left:5px}
+.rv-controls [data-current-model-brand]>span:first-child{background:white!important;border-radius:10px!important}
+.rv-controls [role=switch]>span:nth-child(2){flex-shrink:0;transform:scale(.83);transform-origin:right}.rv-controls [role=switch]>span:first-child{white-space:nowrap}.rv-controls [aria-haspopup=listbox]{max-width:100%}.rv-top .rv-settings{position:relative;z-index:4}.rv-settings:focus-within{z-index:16}
+@container overview (max-width:1499px){.rv-top{grid-template-columns:1fr 1.2fr}.rv-top>section:first-child{grid-column:1/-1}.rv-top .dt-metric>div:last-child>div:first-child{font-size:23px!important}}
+@container overview (max-width:780px){.rv-top{grid-template-columns:minmax(0,1fr)}.rv-top-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rv-controls{min-height:64px}.rv-settings [aria-expanded]+div{max-width:calc(100vw - 74px)}}
+@container overview (max-width:490px){.rv-top-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rv-top .dt-metric{min-height:66px!important}.rv-ai-controls{grid-template-columns:1fr}.rv-ai-controls>:last-child:not(dialog){border-left:none!important;border-top:1px solid var(--dt-border)!important;padding-left:0!important}}
+[data-tdp-table-scroll] table :is(th,td){text-align:center!important;vertical-align:middle!important;padding-inline:10px!important;font-variant-numeric:tabular-nums}[data-tdp-table-scroll] table :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(5)){text-align:left!important;padding-inline:15px!important}[data-tdp-table-scroll] .rv-device{display:inline-flex;max-width:100%;text-align:left;vertical-align:middle;width:min(148px,100%)}[data-tdp-table-scroll] .rv-device>div{flex:1}[data-tdp-table-scroll] .rv-time{vertical-align:middle;justify-items:center}[data-tdp-table-scroll] td button{vertical-align:middle}[data-tdp-table-scroll] tr[data-vendor] td>div{overflow:hidden;text-overflow:ellipsis}
+`}</style>
     <header style={topbarStyle}>
       <div style={brandStyle}>
         <div style={{ position: 'relative' }}><button type="button" aria-label={ui("更换 Logo")} title={ui("点击更换 Logo")} onClick={brandLogo.chooseLogo} style={brandLogoStyle}>{brandLogo.logo ? <img src={brandLogo.logo} alt="工作台 Logo" style={{ maxWidth: isMobile ? 160 : 220, height: isMobile ? 24 : 28, objectFit: 'contain' }} /> : <img data-scene-logo="review" src="/api/scenes/assistant/logos/review.svg" alt="态势感知 AI 研判 Logo" style={{width:48,height:48,objectFit:"contain"}}/>}</button><input ref={brandLogo.inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={brandLogo.onLogoChange} style={{ display: 'none' }} />{brandLogo.logo && <button type="button" aria-label={ui("恢复默认 Logo")} title={ui("恢复默认 Logo")} onClick={brandLogo.resetLogo} style={resetLogoButtonStyle}>×</button>}</div>
-        <div style={{ minWidth: 0 }}><h1 style={brandTitleStyle}><button type="button" onClick={renamePlatform} title={ui("点击自定义平台名称")} aria-label={ui("修改平台名称")} style={{ font: 'inherit', color: 'inherit', background: 'none', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left' }}>{brandName === 'AI 研判平台' ? ui(brandName) : brandName} · {ui('演示')}</button></h1><div style={{ marginTop: 4, color: C.textDim, fontSize: 12, fontWeight: 600 }}>{ui('固定样例数据 · 只读演示 · 不连接生产环境的态势感知告警数据源')}</div></div>
+        <div style={{ minWidth: 0 }}><div style={{color:C.textDim,fontSize:10,letterSpacing:'.16em',fontWeight:700,lineHeight:1.4}}>AI ALERT TRIAGE</div><h1 style={brandTitleStyle}><button type="button" onClick={renamePlatform} title={ui("点击自定义平台名称")} aria-label={ui("修改平台名称")} style={{ font: 'inherit', color: 'inherit', background: 'none', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left' }}>{brandName === 'AI 研判平台' ? ui(brandName) : brandName} · {ui('演示')}</button></h1></div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: isMobile ? 'flex-start' : 'flex-end' }}>
+        <DailyButton en={reviewEnglish()} demo={true} disabled={loading || !!error || tdp.filterKey!==activeRangeKey} rows={rows} start={tdp.start_time} end={tdp.end_time} events={Number(cards[0][1])} total={tdp.totalRows ?? rows.length} />
         <button type="button" className="review-atlas-entry" onClick={()=>void askAlertAI()} style={{...secondaryButton,color:"#526d42",borderColor:"#d8e4cc",background:"#f3f7ee"}}><Icon name="spark" size={15}/>{ui("Atlas快速接入使用")}</button><span className="review-sync-chip" style={chipStyle}><span style={{ ...statusDotStyle, background: error ? C.red : loading ? C.orange : C.green }} />{ui(syncText)}</span>
-        <span className="review-time-chip" style={chipStyle}><Icon name="clock" size={16} />{error || fmtTime(updatedAt)}</span>
         <button type="button" className="review-refresh" title={ui("立即刷新")} onClick={() => void loadDashboard()} style={primaryButton}><Icon name="refresh" size={16} />{ui(loading ? '刷新中' : '刷新')}</button>
       </div>
     </header>
 
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, padding: isMobile ? 12 : '20px 28px 32px', alignItems: 'start', minHeight: 'calc(100vh - 68px)' }}>
       <main className="dt-dashboard-main" style={{ display: 'grid', gap: 14, minWidth: 0 }}>
-        <section style={{ padding: 0 }}>
-          <div data-tdp-controls style={{ display: 'grid', gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : isCompact ? 'repeat(2, minmax(0, 1fr))' : '1.05fr .8fr .95fr 1fr 1.15fr', gap: 12, alignItems: 'stretch' }}>
+        <div className="rv-summary-strip"><div className="rv-top">
+          <section><h2><ReviewMark kind="chart"/>{reviewEnglish()?'Overview':'态势概览'}</h2>
+          <div className="rv-top-grid">
+          {metricCards.map((card, index) => <div className="dt-metric" key={card.label} style={{ ...metricStyle, animationDelay: (index*45)+'ms', background: index === 0 ? 'var(--dt-accent-soft)' : C.panel }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}><div style={{ ...labelStyle, color: C.textDim, fontWeight: 600 }}>{ui(card.label)}</div><ReviewMark kind={card.icon === 'clock' ? 'rate' : card.icon} /></div>
+            <div style={{ minWidth: 0 }}><div style={metricValueStyle}>{String(card.value)}</div></div>
+          </div>)}
+          </div></section>
+          <section className="rv-settings"><h2><ReviewMark kind="clock"/>{reviewEnglish()?'Monitoring':'监控设置'}</h2>
+          <div className="rv-controls" data-tdp-controls>
             <div style={{ ...syncFieldStyle, position: 'relative', padding: 0 }}>
               <button type="button" aria-label={ui("时间范围")} aria-expanded={timePickerOpen} onClick={() => { setDraftStart(customStart); setDraftEnd(customEnd); setTimePickerOpen(open => !open); }} style={{ width: '100%', height: '100%', minHeight: 58, border: 'none', background: 'transparent', color: C.text, textAlign: 'left', cursor: 'pointer', padding: '10px 12px' }}>
                 <span style={syncLabelStyle}>{ui("时间范围")}</span><span style={syncValueStyle}><span>{ui(timeControlValue)}</span><small>▾</small></span>
@@ -1115,21 +1168,16 @@ export default function Page() {
               </div>}
             </div>
             <div style={syncFieldStyle}><span style={syncLabelStyle}>{ui("刷新频率")}</span><StyledSelect ariaLabel={ui("刷新频率")} value={refreshMs} options={[{ value: 5000, label: '5秒' }, { value: 30000, label: '30秒' }, { value: 60000, label: '1分钟' }, { value: 0, label: '已关闭' }]} onChange={setRefreshMs} buttonStyle={{ minHeight: 24, padding: 0, background: 'transparent', border: 'none', color: C.text, fontSize: 15, justifyContent: 'space-between' }} /></div>
+          </div></section>
+          <section className="rv-brand-panel" style={{'--model-hue':brand.accent} as React.CSSProperties}><h2><ReviewMark kind="bot"/>{reviewEnglish()?'AI review':'AI 研判'}<small title={error || undefined}>{error || `${ui('最近更新')} ${fmtTime(updatedAt)}`}</small></h2>
+          <div className="rv-controls rv-ai-controls">
             <button type="button" role="switch" aria-label={ui("AI自动研判")} aria-checked={autoJudge} onClick={() => { const next = !autoJudge; setAutoJudge(next); localStorage.setItem('datang-ai-v2-auto', next ? '1' : '0'); }} style={{ ...syncFieldStyle, fontFamily: 'inherit', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', color: C.text, cursor: 'pointer' }}>
               <span><span style={syncLabelStyle}>{ui("AI自动研判")}</span><span style={{ color: autoJudge ? C.blueLight : C.textDim, fontSize: 15, fontWeight: 700 }}>{ui(autoJudge ? '已开启' : '已关闭')}</span></span>
               <span style={{ width: 48, height: 26, padding: 3, borderRadius: 999, background: autoJudge ? C.blue : C.borderLight, flex: '0 0 auto', display: 'flex', justifyContent: autoJudge ? 'flex-end' : 'flex-start', transition: '.2s' }}><span style={{ display: 'block', width: 20, height: 20, borderRadius: '50%', background: '#fff', boxShadow: '0 3px 8px rgba(28,44,66,.18)' }} /></span>
             </button>
-            <CurrentModelCard model={currentModel}/>
-            <div style={{ ...syncFieldStyle, borderColor: error ? C.red : C.border }}><span style={syncLabelStyle}>{ui(error ? '连接异常' : '最近更新')}</span><span style={{ color: error ? C.redLight : C.textMid, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{error || fmtTime(updatedAt)}</span></div>
-          </div>
-        </section>
-
-        <section style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : isCompact ? 'repeat(3, minmax(0, 1fr))' : 'repeat(6, minmax(0, 1fr))', gap: 14 }}>
-          {metricCards.map((card, index) => <div className="dt-metric" key={card.label} style={{ ...metricStyle, animationDelay: (index*45)+'ms', background: index === 0 ? 'var(--dt-accent-soft)' : C.panel }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}><div style={{ ...labelStyle, color: C.textDim, fontWeight: 600 }}>{ui(card.label)}</div><div style={{ ...metricIconStyle, background: 'transparent', color: index === 0 ? C.greenLight : C.textMuted }}><Icon name={card.icon} size={17} /></div></div>
-            <div style={{ minWidth: 0 }}><div style={metricValueStyle}>{String(card.value)}</div><div style={{ ...hintStyle, marginTop: 7 }}>{ui(card.hint)}</div></div>
-          </div>)}
-        </section>
+            <ReviewPicker fallback={currentModel} choice={reviewTarget} select={selectReviewTarget} en={reviewEnglish()} demo={true}/>
+          </div></section>
+        </div></div>
 
         <section style={{ padding: 0 }}>
           <div style={sectionHeadStyle}><div><h2 style={sectionTitleStyle}>{ui("外网攻击趋势")}</h2><p style={sectionDescStyle}>{fmtTime(tdp.start_time)} ~ {fmtTime(tdp.end_time)}</p></div><div style={legendStyle}><span style={{ ...legendDotStyle, background: C.green }} />{ui("告警次数")}</div></div>
@@ -1139,36 +1187,31 @@ export default function Page() {
           </div>
         </section>
 
-        <section style={{ ...panelStyle, height: 782, minHeight: 782, maxHeight: 782, boxSizing: 'border-box', padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ ...sectionHeadStyle, marginBottom: 0, padding: '20px 20px 14px', borderBottom: `1px solid ${C.border}`, flex: '0 0 auto' }}>
-            <div style={{ minWidth: 0 }}><h2 style={sectionTitleStyle}>{ui("告警事件列表")}</h2><p style={sectionDescStyle}>{reviewEnglish()?`${rows.length} alerts · ${pageSize} per page · Page ${page}/${pages}`:`共 ${rows.length} 条 · 每页 ${pageSize} 条 · 第 ${page}/${pages} 页`}</p></div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-              <MiniStat icon="shield" label={ui("告警列表")} value={`${rows.length} 个研判事件`} />
-              <MiniStat icon="bot" label={ui("AI研判")} value={`${done} 已完成 / ${pending} 进行中`} />
-              <button onClick={() => downloadCsv(rows)} style={secondaryButton}><Icon name="download" size={15} />{ui("下载")}</button>
-            </div>
-          </div>
-          <div data-tdp-table-scroll style={{ overflow: 'auto', flex: '1 1 auto', minHeight: 0, WebkitOverflowScrolling: 'touch', scrollbarGutter: 'stable' }}><table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', minWidth: 1320 }}><colgroup>
-            {['12%', '7%', '14%', '17%', '11%', '11%', '8%', '8%', '12%'].map((width, index) => <col key={index} style={{ width }} />)}
+        <section style={{ ...panelStyle, minWidth:0, boxSizing:'border-box', padding:0, overflow:'visible', display:'flex', flexDirection:'column' }}>
+          {toolbar}
+          <div data-tdp-table-scroll style={{ maxHeight:990, overflow: 'auto', flex: '1 1 auto', minHeight: 0, WebkitOverflowScrolling: 'touch', scrollbarGutter: 'stable' }}><table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', minWidth: 1500 }}><colgroup>
+            {['10%', '13%', '7%', '13%', '14%', '11%', '10%', '8%', '7%', '7%'].map((width, index) => <col key={index} style={{ width }} />)}
           </colgroup><thead><tr>
-            {['最近发现时间', '类型', '攻击者IP/IOC', '威胁名称', 'AI研判建议', 'AI研判结果', '严重级别', '检出次数', '操作'].map(h => <th key={h} style={{ ...thStyle, textAlign: h === '检出次数' ? 'right' : 'left' }}>{h}</th>)}
-          </tr></thead><tbody>{pageRows.map((row, i) => {
+            {['最近发现时间', '厂商设备', '类型', '攻击者IP/IOC', '威胁名称', 'AI研判建议', 'AI研判结果', '严重级别', '检出次数', '操作'].map(h => <th key={h} style={{ ...thStyle, textAlign: 'center' }}>{h==='厂商设备' && reviewEnglish() ? 'Vendor / device' : ui(h)}</th>)}
+          </tr></thead><tbody>{pageRows.map(row => {
             const severity = severityLabel(row.severity);
             const severityColor = severity === '严重' || severity === '高危' ? C.redLight : severity === '中危' ? C.orangeLight : C.textDim;
-            return <tr key={rowKey(row)} style={{ height: 58, background: i % 2 ? C.rowAlt : 'transparent' }}>
-              <td title={fmtTime(row.last_time || row.first_time)} style={{ ...tdStyle, color: C.textMid, fontVariantNumeric: 'tabular-nums' }}>{fmtTime(row.last_time || row.first_time)}</td>
+            const device = deviceOf(row, reviewEnglish());
+            return <tr key={rowKey(row)} data-vendor={device.vendor} style={{ height: 93, '--rv-hue':device.color } as React.CSSProperties}>
+              <td title={fmtTime(row.last_time || row.first_time)} style={{ ...tdStyle, color: C.textMid, fontVariantNumeric: 'tabular-nums' }}><AlertTime ts={row.last_time || row.first_time}/></td>
+              <td style={tdStyle}><DeviceCell row={row} en={reviewEnglish()} /></td>
               <td style={tdStyle}><span style={typeBadgeStyle}>{threatTypeLabel(row.threat_type)}</span></td>
               <td title={row.ioc || row.ip} style={{ ...tdStyle, padding: '6px 14px', color: C.cyanLight, fontFamily: 'Consolas, monospace', fontWeight: 700 }}><div style={{ lineHeight: '14px' }}>{row.ioc || row.ip}</div>{Boolean(row.grouped_row_count && row.grouped_row_count > 1) && <div style={{ marginTop: 2, color: C.textMuted, fontFamily: FONT, fontSize: 11, lineHeight: '14px', fontWeight: 650 }}>已聚合 {row.grouped_row_count} 个来源</div>}</td>
               <td title={row.threat_name || '--'} style={{ ...tdStyle, color: C.text, fontWeight: 700 }}>{row.threat_name || '--'}</td>
               <td title={row.ai_recommended_action || decisionLabel(row)} style={{ ...tdStyle, color: ['建议封禁', '仅阻断域名', '出站阻断域名', '隔离并封禁'].includes(decisionLabel(row)) ? C.redLight : decisionLabel(row) === '不建议封禁' ? C.greenLight : C.textMid, fontWeight: decisionLabel(row) === '-' ? 500 : 700, whiteSpace: 'nowrap' }}>{decisionLabel(row) === '-' ? '--' : decisionLabel(row)}</td>
               <td style={tdStyle}><AIResultBadge row={row} onStart={item => void startJudge(item)} /></td>
               <td style={{ ...tdStyle, color: severityColor, fontWeight: 700, whiteSpace: 'nowrap' }}>{severity === '--' ? '--' : <><span style={{ color: severityColor }}>●</span> {severity}</>}</td>
-              <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 750, color: row.count >= 50 ? C.redLight : C.text }}>{row.count}</td>
+              <td style={{ ...tdStyle, textAlign: 'center', fontWeight: 750, color: row.count >= 50 ? C.redLight : C.text }}>{row.count}</td>
               <td style={tdStyle}><button type="button" onClick={() => void openDetail(row)} className="dt-detail-button" style={detailLinkStyle}>{ui("查看详情")}</button></td>
             </tr>;
-          })}{rows.length > 0 && Array.from({ length: Math.max(0, 10 - pageRows.length) }, (_, index) => <tr aria-hidden="true" key={`empty-row-${index}`} style={{ height: 58, background: (pageRows.length + index) % 2 ? C.rowAlt : 'transparent' }}><td colSpan={9} style={{ ...tdStyle, color: 'transparent' }}>&nbsp;</td></tr>)}</tbody></table></div>
-          {!rows.length && <div style={{ padding: 38, textAlign: 'center', color: C.textMuted }}>{loading ? '正在获取设备告警...' : error || '当前时间范围暂无数据'}</div>}
-          <div style={{ position: 'relative', zIndex: 10, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', height: 64, minHeight: 64, maxHeight: 64, boxSizing: 'border-box', padding: '10px 18px', borderTop: `1px solid ${C.border}`, background: C.panel, flex: '0 0 auto', overflow: 'visible' }}><Pager current={page} total={pages} totalItems={rows.length} pageSize={pageSize} onChange={setPage} onPageSizeChange={nextPageSize => { setPageSize(nextPageSize); setPage(1); }} /></div>
+          })}{matches.length > 0 && Array.from({ length: Math.max(0, 10 - pageRows.length) }, (_, index) => <tr aria-hidden="true" key={`empty-row-${index}`} style={{ height: 93, background: (pageRows.length + index) % 2 ? C.rowAlt : 'transparent' }}><td colSpan={10} style={{ ...tdStyle, color: 'transparent' }}>&nbsp;</td></tr>)}</tbody></table></div>
+          {!matches.length && <div style={{ padding: 38, textAlign: 'center', color: C.textMuted }}>{loading ? '正在获取设备告警...' : searching ? (reviewEnglish()?'No matching alerts':'未找到符合条件的告警') : error || '当前时间范围暂无数据'}</div>}
+          <div style={{ position: 'relative', zIndex: 10, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', height: 64, minHeight: 64, maxHeight: 64, boxSizing: 'border-box', padding: '10px 18px', borderTop: `1px solid ${C.border}`, background: C.panel, flex: '0 0 auto', overflow: 'visible' }}><Pager current={page} total={pages} totalItems={matches.length} pageSize={pageSize} onChange={setPage} onPageSizeChange={nextPageSize => { setPageSize(nextPageSize); setPage(1); }} /></div>
         </section>
       </main>
     </div>
@@ -1187,7 +1230,7 @@ export default function Page() {
 
 const topbarStyle = { minHeight: 80, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 18, padding: '18px 28px', background: C.panel, borderBottom: `1px solid ${C.border}`, position: 'sticky', top: 0, zIndex: 10, flexWrap: 'wrap' } as const;
 const brandStyle = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 14, minWidth: 0 } as const;
-const brandTitleStyle = { margin: 0, color: C.text, fontSize: 22, lineHeight: 1.3, fontWeight: 720, letterSpacing: 0 } as const;
+const brandTitleStyle = { margin:'2px 0 0',color:C.text,fontSize:24,lineHeight:1.25,fontWeight:700,letterSpacing:'.01em' } as const;
 const brandLogoStyle = { minWidth: 44, height: 52, display: 'grid', placeItems: 'center', borderRadius: 0, padding: 0, background: 'transparent', border: 0, boxShadow: 'none' } as const;
 const resetLogoButtonStyle = { position: 'absolute', top: -7, right: -7, width: 18, height: 18, display: 'grid', placeItems: 'center', padding: 0, border: `1px solid ${C.border}`, borderRadius: '50%', background: C.panel, color: C.textDim, cursor: 'pointer', fontSize: 14, lineHeight: 1 } as const;
 const chipStyle = { minHeight: 32, maxWidth: '100%', boxSizing: 'border-box', padding: '6px 10px', borderRadius: 6, border: `1px solid ${C.border}`, background: C.panelSoft, display: 'inline-flex', alignItems: 'center', gap: 8, overflowWrap: 'anywhere', color: C.textDim, fontSize: 12 } as const;
@@ -1197,9 +1240,7 @@ const syncFieldStyle = { minHeight: 58, border: `1px solid ${C.border}`, borderR
 const syncLabelStyle = { display: 'block', color: C.textDim, fontSize: 12, marginBottom: 4 } as const;
 const syncValueStyle = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, color: C.text, fontSize: 15, fontWeight: 750, lineHeight: 1.1 } as const;
 const metricStyle = { minHeight: 126, padding: '18px 16px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'space-between', gap: 12, borderRadius: 8, border: `1px solid ${C.border}`, background: C.panel, boxShadow: C.shadow, minWidth: 0 } as const;
-const metricIconStyle = { width: 28, height: 28, borderRadius: 6, display: 'grid', placeItems: 'center', flex: '0 0 auto' } as const;
 const labelStyle = { color: C.textDim, fontSize: 12 } as const;
-const hintStyle = { marginTop: 8, color: C.textMuted, fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 const metricValueStyle = { fontSize: 30, lineHeight: 1.15, fontWeight: 720, fontVariantNumeric: 'tabular-nums', color: C.text, marginTop: 10, overflow: 'hidden', textOverflow: 'ellipsis' } as const;
 const sectionHeadStyle = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14, flexWrap: 'wrap' } as const;
 const sectionTitleStyle = { margin: 0, color: C.text, fontSize: 16, lineHeight: 1.4, fontWeight: 700, letterSpacing: 0 } as const;
@@ -1207,7 +1248,7 @@ const sectionDescStyle = { margin: '5px 0 0', color: C.textDim, fontSize: 12 } a
 const legendStyle = { display: 'flex', alignItems: 'center', gap: 8, color: C.textDim, fontSize: 12, flexWrap: 'wrap' } as const;
 const legendDotStyle = { width: 10, height: 10, borderRadius: 999, flex: '0 0 auto' } as const;
 const thStyle = { height: 52, boxSizing: 'border-box', padding: '12px 14px', background: C.panelHead, color: C.textMid, borderBottom: `1px solid ${C.border}`, fontSize: 12, fontWeight: 750, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', position: 'sticky', top: 0, zIndex: 1 } as const;
-const tdStyle = { height: 58, boxSizing: 'border-box', padding: '13px 14px', borderBottom: `1px solid ${C.border}`, color: C.textMid, fontSize: 12, verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const;
+const tdStyle = { height: 93, boxSizing: 'border-box', padding: '13px 14px', borderBottom: `1px solid ${C.border}`, color: C.textMid, fontSize: 12, verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const;
 const typeBadgeStyle = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 48, height: 24, padding: '0 8px', borderRadius: 4, fontSize: 12, fontWeight: 600, color: C.textMid, background: C.panelSoft } as const;
 const aiResultBadgeStyle = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 62, height: 28, padding: '0 12px', boxSizing: 'border-box', border: 'none', borderRadius: 6, fontFamily: 'inherit', fontSize: 12, fontWeight: 750, whiteSpace: 'nowrap' } as const;
 const detailLinkStyle = { minHeight: 30, padding: '4px 8px', border: 'none', borderRadius: 5, background: 'transparent', color: C.blueLight, fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' } as const;
@@ -1250,25 +1291,6 @@ const modalHead = { display: 'flex', justifyContent: 'space-between', alignItems
 const closeStyle = { width: 32, height: 32, display: 'grid', placeItems: 'center', flex: '0 0 auto', border: 'none', borderRadius: 6, background: 'transparent', color: C.textDim, cursor: 'pointer', padding: 0 } as const;
 const primaryButton = { minHeight: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: 'var(--dt-control)', color: 'var(--dt-control-text)', border: '1px solid transparent', borderRadius: 8, padding: '0 14px', cursor: 'pointer', fontSize: 13, fontWeight: 650, boxShadow: '0 3px 10px rgba(16,20,24,.16), inset 0 1px 0 rgba(255,255,255,.12)' } as const;
 const secondaryButton = { minHeight: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: C.panel, color: C.textMid, border: `1px solid ${C.borderLight}`, borderRadius: 8, padding: '0 13px', cursor: 'pointer', fontSize: 13, fontWeight: 600, boxShadow: '0 1px 2px rgba(46,58,62,.04), inset 0 1px 0 rgba(255,255,255,.12)' } as const;
-function MiniStat({ icon, label, value }: { icon: string; label: string; value: string }) {
-  return <div data-tdp-stat style={{ minHeight:44,display:'inline-flex',alignItems:'center',gap:10,padding:'7px 12px',borderRadius:12,border:`1px solid ${C.border}`,background:C.panel,color:C.textMid }}>
-    <span aria-hidden="true" data-review-mark={icon} style={{width:30,height:30,display:'grid',placeItems:'center',borderRadius:9,flexShrink:0,background:icon==='bot'?'#955cff1a':'#249eff1a'}}>
-      <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
-        {icon === 'bot' ? <>
-          <path fill="#a577ff" d="M11 3h2v5h-2zM0 11h4v6H0zm20 0h4v6h-4z"/>
-          <circle cx="12" cy="3" r="2.5" fill="#a577ff"/>
-          <rect x="2" y="6" width="20" height="16" rx="7" fill="#8253ef"/>
-          <path d="M8 12v3m8-3v3" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-        </> : <>
-          <path fill="#2476ee" d="M12 1 22 5v6q0 8-10 12Q2 19 2 11V5Z"/>
-          <path fill="#32bbff" d="M12 1v22Q2 19 2 11V5Z"/>
-          <path d="m7 11 3 3 6-6" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-        </>}
-      </svg>
-    </span>
-    <span style={{display:'grid',gap:3,lineHeight:1.25}}><span style={{color:C.textMid,fontSize:12,fontWeight:500}}>{label}</span><small style={{color:C.textDim,fontSize:11,whiteSpace:'nowrap'}}>{value}</small></span>
-  </div>;
-}
 function DetailMetric({ label, value, danger = false }: { label: string; value: string; danger?: boolean }) {
   return <div style={{ minWidth: 0 }}><div style={{ color: C.textMuted, fontSize: 12 }}>{label}</div><div style={{ marginTop: 6, color: danger ? C.redLight : C.text, fontSize: 16, lineHeight: 1.3, fontWeight: 800, overflowWrap: 'anywhere' }}>{value}</div></div>;
 }
@@ -1338,6 +1360,7 @@ function OverviewTable({ row, paths }: { row: TdpRow; paths: TrafficPath[] }) {
     ['目标', targets.join('、') || (row.grouped_targets || []).join('、') || '--'],
     ['告警类型', threatTypeLabel(row.threat_type)],
     ['最近发现时间', fmtTime(row.last_time || row.first_time)],
+    ['厂商设备', [deviceOf(row,reviewEnglish()).vendor,deviceOf(row,reviewEnglish()).name].join(' · ')],
     ['检出次数', `${row.count || 0} 次`],
     ['处置对象', actionScopeLabel(row)],
   ];
@@ -1428,11 +1451,4 @@ function EvidenceSection({ title, items, tone }: { title: string; items?: unknow
       </div>) : <div style={{ color: C.textMuted, fontSize: 13 }}>无</div>}
     </div>
   </div>;
-}
-
-
-function CurrentModelCard({model}:{model:{modelId?:string;providerId?:string;error?:string}}){
- const initial=modelBrand(model.modelId||''),b=initial.id!=='custom'?initial:modelBrand(model.providerId||'');
- const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[b.asset]);
- return <div aria-label="当前AI模型" data-current-model-brand={b.id} title={model.modelId?`${model.providerId}/${model.modelId}`:model.error} style={{...syncFieldStyle,display:'flex',alignItems:'center',gap:13,background:`linear-gradient(120deg,${b.soft},#fff)`,borderColor:`color-mix(in srgb, ${b.accent} 18%, white)`}}><span style={{width:42,height:42,display:'grid',placeItems:'center',flexShrink:0,background:'#ffffffb0',borderRadius:10,padding:6}}>{b.asset&&!failed?<img src={'/model-logos/'+b.asset+'.svg'} alt={b.name+' Logo'} onError={()=>setFailed(true)} style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<svg viewBox="0 0 32 32" fill={b.accent} width="28" height="28"><path d="M16 2 29 9v14l-13 7L3 23V9Zm0 6-8 4v8l8 4 8-4v-8Z" fillRule="evenodd"/><path d="m16 11 5 3v5l-5 3-5-3v-5Z"/></svg>}</span><div style={{minWidth:0}}><span style={{...syncLabelStyle,fontSize:11}}>当前 AI 模型 · {b.name}</span><span style={{display:'block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',color:b.accent,fontSize:15,fontWeight:650,marginTop:3}}>{model.modelId||model.error||'读取中'}</span>{model.providerId&&<small style={{display:'block',color:C.textMuted,fontSize:11,marginTop:4,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>接入渠道 · {model.providerId}</small>}</div></div>;
 }

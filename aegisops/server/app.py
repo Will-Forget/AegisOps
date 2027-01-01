@@ -111,7 +111,7 @@ async def lifespan(app: FastAPI):
 
     mark_serving(True)
     try:
-        async with _serving_lifespan(app):
+        async with _serving_lifespan(app), review_syslog.lifespan():
             yield
     finally:
         mark_serving(False)
@@ -1415,6 +1415,7 @@ from aegisops.server.routes.tui import router as tui_router
 # WebUI: Workflow routes
 from aegisops.server.routes.workflow import router as workflow_router, webhook_router as workflow_webhook_router
 # WebUI: Skill & Command routes
+from aegisops.server.routes import review_syslog
 from aegisops.server.routes.skill import router as skill_router
 from aegisops.server.routes.hub import router as hub_router
 # REA reverse-analysis component install and session work
@@ -1477,6 +1478,7 @@ app.include_router(mcp_router, prefix="/api/mcp", tags=["MCP"])
 app.include_router(workflow_router, prefix="/api", tags=["Workflow"])
 app.include_router(workflow_webhook_router, tags=["WorkflowWebhook"])
 # WebUI: Skill & Command routes
+app.include_router(review_syslog.router)
 app.include_router(skill_router, prefix="/api", tags=["Skill"])
 # WebUI: Hub routes
 app.include_router(hub_router, prefix="/api", tags=["Hub"])

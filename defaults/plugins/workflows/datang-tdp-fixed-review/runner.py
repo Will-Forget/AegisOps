@@ -953,6 +953,13 @@ def prepare(inputs: dict[str, Any]) -> dict[str, Any]:
         "first_judgement": _sanitize(first_judgement),
         "model_enabled": bool(inputs.get("model_enabled", True)),
     }
+    provider = inputs.get("review_provider_id")
+    model = inputs.get("review_model_id")
+    if provider is not None or model is not None:
+        if not all(isinstance(v, str) and v.strip() for v in (provider, model)):
+            raise ValueError("A review model requires both provider and model IDs")
+        context["review_provider_id"] = provider.strip()
+        context["review_model_id"] = model.strip()
     _state_update(context, phase="collecting")
     return {"context": context}
 
@@ -2009,6 +2016,9 @@ hard_limits.locked_verdict 非空时必须保持该 verdict；ban_decision 必�
 {"verdict":"外网攻击|恶意外联|疑似扫描|证据不足|误报可能|主机失陷","ban_decision":"建议封禁|不建议封禁|人工复核|主机失陷","confidence":0,"severity":"信息|低|中|高|严重|未知","attack_outcome":"成功|失败|尝试/未知|不适用","compromise_status":"已失陷|未发现失陷|无法确认","summary":"","evidence":[],"supporting_evidence":[],"contradicting_evidence":[],"missing_information":[],"affected_targets":[],"key_iocs":[],"human_checkpoints":[]}
 证据包：
 """ + json.dumps(model_bundle, ensure_ascii=False, separators=(",", ":"))
+        target = {}
+        if context.get("review_provider_id") and context.get("review_model_id"):
+            target = {"provider_id": context["review_provider_id"], "model": context["review_model_id"]}
         attempt_errors: list[str] = []
         for attempt, attempt_prompt in enumerate((
             prompt,
@@ -2018,7 +2028,7 @@ hard_limits.locked_verdict 非空时必须保持该 verdict；ban_decision 必�
         )):
             try:
                 raw_output = str(llm.ask(
-                    attempt_prompt, temperature=0.1, timeout_s=240, max_retries=0
+                    attempt_prompt, temperature=0.1, timeout_s=240, max_retries=0, **target
                 ) or "")
                 parsed = _extract_json(raw_output)
                 if parsed is not None:
