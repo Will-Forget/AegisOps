@@ -189,7 +189,7 @@ export default function SkillSheet({ skill, onClose, onSaved, onDeleted }: Skill
   const contentForRender = formData.content;
 
   return (
-    <EntitySheet
+    <EntitySheet moduleKind="skill"
       open
       mode={isEdit ? 'edit' : 'create'}
       entityType={t('sheet.entityType')}

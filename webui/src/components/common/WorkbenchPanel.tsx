@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Bot, MessageSquare, X } from "lucide-react";
+import { Bot, MessageSquare, X } from '@/components/common/ActionMarks';
 import WorkbenchSidePanel from "./WorkbenchSidePanel";
 import {
   getInitialSidePanelWidth,

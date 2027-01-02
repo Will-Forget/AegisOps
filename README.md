@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE.txt)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB)](pyproject.toml)
 
-[下载部署](https://github.com/knot07/AegisOps/releases/latest) · [部署与操作](DEPLOY.md) · [Windows 安装](WINDOWS.md) · [本次更新](docs/CHANGELOG-2027.01.01.md) · [页面导览](#页面导览)
+[下载部署](https://github.com/knot07/AegisOps/releases/latest) · [部署与操作](DEPLOY.md) · [Windows 安装](WINDOWS.md) · [本次更新](docs/CHANGELOG-2027.01.02.md) · [页面导览](#页面导览)
 
 </div>
 
@@ -25,6 +25,10 @@ https://github.com/user-attachments/assets/5eb67043-25b8-4cc0-8007-a2400ffd946b
 41 秒动态演示：登录与首页、Atlas Worker、工作流节点诊断、应急响应和漏洞运营（视频录制于早前版本，新增的资产测绘与在线技能市场见下方[页面导览](#页面导览)）。
 
 ![AegisOps 工作台首页](docs/images/2027.01.01/dashboard.png)
+
+## 2027.01.02：资产目录、业务卡片与软件登记
+
+漏洞运营升级资产目录：新增业务卡片，可把企业门户等业务系统的多个资产组织在一张卡片内，并支持手动新建、编辑与解散；资产支持多个域名 / IP / 端口端点，可按地址分别登记产品与版本，内置主流开发语言、中间件、数据库、操作系统、OA 与软件厂商预设并匹配系统图标与配色。管理员可二次确认删除漏洞记录，工作台与动作图标、配置抽屉主题配色同步统一。详见[更新说明](docs/CHANGELOG-2027.01.02.md)。
 
 ## 2027.01.01：态势感知焕新与体验优化
 
@@ -109,9 +113,9 @@ Release 保持三个主包，另外提供 SHA-256 校验清单：
 
 | 下载 | 适用环境 | 使用方式 |
 | --- | --- | --- |
-| [Windows x64](https://github.com/knot07/AegisOps/releases/download/v2027.01.01/AegisOps-2027.01.01-Windows-x64.zip) | Windows 10/11 x64 | 解压到可写目录，双击 `start.cmd`；首次需联网下载主要依赖，完成后复用本地环境 |
-| [Linux](https://github.com/knot07/AegisOps/releases/download/v2027.01.01/AegisOps-2027.01.01-Linux.zip) | Linux / WSL2 / Docker | `bash install.sh`，或按部署手册启动 Docker Compose |
-| [源码](https://github.com/knot07/AegisOps/releases/download/v2027.01.01/AegisOps-2027.01.01-Source.zip) | 二次开发与自定义构建 | 包含源码、已构建前端、插件与部署脚本 |
+| [Windows x64](https://github.com/knot07/AegisOps/releases/download/v2027.01.02/AegisOps-2027.01.02-Windows-x64.zip) | Windows 10/11 x64 | 解压到可写目录，双击 `start.cmd`；首次需联网下载主要依赖，完成后复用本地环境 |
+| [Linux](https://github.com/knot07/AegisOps/releases/download/v2027.01.02/AegisOps-2027.01.02-Linux.zip) | Linux / WSL2 / Docker | `bash install.sh`，或按部署手册启动 Docker Compose |
+| [源码](https://github.com/knot07/AegisOps/releases/download/v2027.01.02/AegisOps-2027.01.02-Source.zip) | 二次开发与自定义构建 | 包含源码、已构建前端、插件与部署脚本 |
 
 Linux 与源码包使用同一套核心文件。主包均不包含 REA、Ghidra 或 JDK 离线环境。Windows 保留基础 Python、Git 和微软运行库安装器，其余主要依赖首次自动安装到项目私有目录，不改动系统 Python。
 

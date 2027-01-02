@@ -84,7 +84,7 @@ def register():
         row=linked_user(host.to_auth_user(),allow_inactive=True)
         actor_row=linked_user(actor)
         with native.db() as con:
-            if (not payload.active or payload.role=='viewer') and con.execute("SELECT COUNT(*) FROM vulnerabilities WHERE owner_id=? AND status!='closed'",(row['id'],)).fetchone()[0]:
+            if (not payload.active or payload.role=='viewer') and con.execute("SELECT COUNT(*) FROM vulnerabilities WHERE owner_id=? AND deleted_at IS NULL AND status!='closed'",(row['id'],)).fetchone()[0]:
                 raise HTTPException(409,'该成员还有未关闭漏洞，请先转派再停用或调整为只读')
             con.execute('UPDATE users SET name=?,department=?,role=?,active=? WHERE id=?',
                 (payload.name.strip() or host.username,payload.department.strip(),payload.role,int(payload.active),row['id']))

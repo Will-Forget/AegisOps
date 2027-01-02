@@ -1,5 +1,6 @@
+import {Layers as OverviewMark, MessageSquare as ChatMark, Rocket as PublishMark} from '@/components/common/ActionMarks';
 import { useEffect, useRef, useState } from 'react';
-import { Rocket } from 'lucide-react';
+import { Rocket } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import { Workflow } from '@/api/workflow';
 import CreateChatTab, { type CreateWorkflowChatLaunchRequest } from './CreateChatTab';
@@ -84,7 +85,7 @@ export default function CreateRightPanel({
               ${activeTab === tab.id ? 'text-red-600' : 'text-gray-500 hover:text-gray-700'}
             `}
           >
-            {tab.label}
+            <span className="wf-tab-content">{tab.id==='overview'?<OverviewMark/>:tab.id==='chat'?<ChatMark/>:<PublishMark/>}{tab.label}</span>
             {activeTab === tab.id && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-600 rounded-full" />
             )}

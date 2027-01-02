@@ -31,6 +31,10 @@ const designs: Record<string, { color: string; light: string; art: ReactNode }> 
 
 };
 
+export function sheetPalette(kind: string): CSSProperties {
+  const brand=designs[kind] || designs.scenes;
+  return {'--sheet-hue':brand.color,'--sheet-light':brand.light} as CSSProperties;
+}
 export function sceneEmblemKind(id: string): string {
   return ({agent:'atlas',tdp_ai:'review',asset_map:'assetMap',vuln_ops:'vulnops',incident_response:'incident',threat_intelligence:'intelligence'} as Record<string,string>)[id] || 'scenes';
 }

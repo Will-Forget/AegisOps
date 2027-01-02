@@ -1,6 +1,7 @@
+import {Layers as OverviewMark, MessageSquare as ChatMark, Rocket as PublishMark} from '@/components/common/ActionMarks';
 import WorkbenchSidePanel from '@/components/common/WorkbenchSidePanel';
 import { useState, Component, type ReactNode, type ErrorInfo } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import { Workflow, WorkflowExecution, WorkflowNode } from '@/api/workflow';
 import { useConfirm } from '@/components/common/ConfirmDialog';
@@ -152,7 +153,7 @@ export default function RightPanel({
               currentActiveTab === tab.id ? 'text-red-600' : 'text-gray-500 hover:text-gray-700'
             }`}
           >
-            {tab.label}
+            <span className="wf-tab-content">{tab.id==='overview'?<OverviewMark/>:tab.id==='chat'?<ChatMark/>:<PublishMark/>}{tab.label}</span>
             {currentActiveTab === tab.id && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-600 rounded-full" />
             )}

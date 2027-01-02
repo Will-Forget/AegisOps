@@ -344,3 +344,68 @@ def test_dashboard_trend_groups_long_ranges_without_losing_early_events(env):
     assert result['trend_range']['days'] == 404
     assert result['trend_range']['bucket_days'] == 7
     assert sum(point['new'] for point in trend) == result['total'] == 2
+
+
+def test_business_card_membership(env):
+    _, root, members, aid, create, _ = env
+    vid = create()
+    url = '/api/asset-cards'
+    payload = {'name': '门户', 'icon': 'web', 'asset_ids': [aid]}
+    assert members['viewer']['client'].post(url, json=payload).status_code == 403
+    cid = root.post(url, json=payload).json()['id']
+    path = f'{url}/{cid}'
+    asset = {'name': '应用层', 'address': 'app.example.invalid', 'card_id': cid}
+    app_id = root.post('/api/assets', json=asset).json()['id']
+    assert root.put(path, json={**payload, 'revision': 1}).status_code == 409
+    assert root.put(path, json={**payload, 'asset_ids': [99999], 'revision': 2}).status_code == 409
+    assert set(root.get(url).json()[0]['asset_ids']) == {aid, app_id}
+    assert root.put(path, json={**payload, 'revision': 2}).status_code == 200
+    assert root.get(url).json()[0]['asset_ids'] == [aid]
+    assert root.delete(path + '?revision=3').status_code == 200
+    assert not root.get(url).json()
+    assert {r['id'] for r in root.get('/api/assets').json()} == {aid, app_id}
+    assert root.get(f'/api/vulnerabilities/{vid}').json()['asset_id'] == aid
+
+
+def test_multiple_asset_endpoints(env):
+    _, root, members, aid, _, _ = env
+    record = root.get('/api/assets').json()[0]
+    rows = record['endpoints']
+    assert rows[0]['id'] == 'main' and rows[0]['domain'] == 'test.internal'
+    rows[0].update(ip='192.0.2.1', port=443)
+    rows.append({'domain':'app.example.invalid','ip':'2001:db8::1','port':8443})
+    url = f'/api/assets/{aid}'
+    body = {'name':record['name'],'endpoints':rows}
+    assert members['viewer']['client'].put(url,json=body).status_code == 403
+    assert root.put(url,json=body).status_code == 200
+    assert root.put(url,json=body).status_code == 409
+    saved = root.get('/api/assets?q=8443').json()[0]
+    assert saved['address']=='test.internal:443'
+    assert saved['endpoints'][1]['ip']=='2001:db8::1'
+    body['address_revision']=saved['address_revision']
+    for invalid in [{'ip':'not-an-ip'}, {'domain':'bad/name'}, {'domain':'portal','port':65536}, rows[1], {}]:
+        assert root.put(url,json={**body,'endpoints':rows+[invalid]}).status_code == 422
+    assert root.get('/api/assets').json()[0]['endpoints']==saved['endpoints']
+
+
+def test_admin_delete_record(env):
+    _, root, members, aid, create, _ = env
+    vid = create()
+    url = f'/api/vulnerabilities/{vid}'
+    data = dict(version=1, confirmed=True, reason='重复录入')
+    def remove(client, **extra):
+        return client.request('DELETE', url, json={**data, **extra})
+    for role in ['owner1','security','viewer']:
+        assert remove(members[role]['client']).status_code == 403
+    assert remove(root,confirmed=False).status_code == 422
+    assert remove(root,version=22).status_code == 409
+    assert remove(root).status_code == 200
+    assert root.get(url).status_code == 404
+    assert remove(root).status_code == 404
+    assert root.get('/api/dashboard').json()['total'] == 0
+    assert root.get('/api/vulnerabilities').json()['total'] == 0
+    assert root.get('/api/assets').json()[0]['total'] == 0
+    assert f'VUL-{vid:05d}' not in root.get('/api/export').text
+    item = next(e for e in root.get('/api/audit').json()['items'] if e['action']=='删除漏洞')
+    assert item['action']=='删除漏洞' and '重复录入' in item['note'] and item['vuln_id']==vid
+    assert create()!=vid

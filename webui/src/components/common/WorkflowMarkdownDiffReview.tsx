@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Check, GitCompare, Undo2 } from 'lucide-react';
+import { Check, GitCompare, Undo2 } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import type { TextDiffHunk, TextDiffLine } from '@/utils/textDiff';
 

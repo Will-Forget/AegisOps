@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
 import remarkGfm from 'remark-gfm';
-import { Download, Eye, FileText, Pencil, Save, Sparkles, Workflow as WorkflowIcon } from 'lucide-react';
+import { Download, Eye, FileText, Pencil, Save, Sparkles, Workflow as WorkflowIcon } from '@/components/common/ActionMarks';
 
 import WorkflowMarkdownEditor from './WorkflowMarkdownEditor';
 

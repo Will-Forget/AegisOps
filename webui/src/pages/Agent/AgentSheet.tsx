@@ -328,7 +328,7 @@ export default function AgentSheet({ agent, onClose, onSaved }: AgentSheetProps)
   };
 
   return (
-    <EntitySheet
+    <EntitySheet moduleKind="agent"
       open
       mode={isEdit ? 'edit' : 'create'}
       entityType="Agent"

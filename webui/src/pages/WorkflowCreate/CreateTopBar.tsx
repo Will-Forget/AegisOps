@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, PanelRight, PanelRightClose } from 'lucide-react';
+import { ArrowLeft, ExternalLink, PanelRight, PanelRightClose } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import { Workflow } from '@/api/workflow';
 import { getWorkflowDisplayName } from '@/utils/workflowDisplay';

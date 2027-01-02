@@ -90,7 +90,7 @@ export default function ConnectionSettingsSheet({ onClose, onSaved }: { onClose:
     }
   };
 
-  return <><EntitySheet
+  return <><EntitySheet moduleKind="knowledge"
     open
     mode="edit"
     entityType={t('knowledge.connection.title')}

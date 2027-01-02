@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { AlertCircle, Bot } from 'lucide-react';
+import { AlertCircle, Bot } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import SessionChat, {
   buildInstructionDisplayText,

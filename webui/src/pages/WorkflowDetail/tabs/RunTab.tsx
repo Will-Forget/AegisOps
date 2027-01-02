@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import {
-  Loader2, ChevronDown, ChevronRight, StopCircle,
-  Clock, CheckCircle, XCircle, AlertCircle, FlaskConical,
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, StopCircle, Clock, CheckCircle, XCircle, AlertCircle, FlaskConical } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import {
   workflowAPI,
@@ -1203,7 +1201,10 @@ export default function RunTab({
                   : 'text-gray-500 hover:text-gray-800'
               }`}
             >
-              {item.label}
+              <span className="inline-flex items-center gap-1.5 align-middle">
+                {item.id === 'test' ? <FlaskConical size={16}/> : <Clock size={16}/>}
+                {item.label}
+              </span>
             </button>
           ))}
         </div>

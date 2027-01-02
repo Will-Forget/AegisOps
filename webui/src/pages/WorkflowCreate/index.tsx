@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Code2, FileText, GitBranch, Workflow as WorkflowIcon } from 'lucide-react';
+import { Code2, FileText, GitBranch, Workflow as WorkflowIcon } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { workflowAPI, Workflow, WorkflowJSON } from '@/api/workflow';

@@ -8,21 +8,8 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
-import {
-  AlertCircle,
-  CalendarClock,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Globe,
-  Loader2,
-  Play,
-  Rocket,
-  Server,
-  Square,
-  Trash2,
-  Workflow as WorkflowIcon,
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { AlertCircle, CalendarClock, Check, ChevronDown, ChevronRight, Globe, Play, Rocket, Server, Square, Trash2, Workflow as WorkflowIcon } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import {
   resolveWorkflowServicePort,

@@ -1,3 +1,4 @@
+import ModuleEmblem, {sheetPalette} from './ModuleEmblem';
 /**
  * EntitySheet — 统一的实体创建/编辑侧边抽屉
  *
@@ -13,18 +14,8 @@
  */
 
 import { lazy, Suspense, useState, useEffect, useRef, useCallback, createContext, useContext, useId } from 'react';
-import {
-  X,
-  FileText,
-  MessageSquare,
-  Loader2,
-  AlertCircle,
-  ArrowRight,
-  TestTube,
-  Send,
-  RotateCcw,
-  GripVertical,
-} from 'lucide-react';
+import { Loader2, GripVertical } from 'lucide-react';
+import { X, FileText, MessageSquare, AlertCircle, ArrowRight, TestTube, Send, RotateCcw } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
 import { useCreationMotion } from '@/hooks/useCreationMotion';
@@ -109,6 +100,7 @@ export interface EntitySheetProps {
   mode: 'create' | 'edit';
   /** e.g. "Agent", "任务", "工作流" */
   entityType: string;
+  moduleKind?: string;
   /** Displayed in title for edit mode, e.g. "rex" */
   entityName?: string;
   resizable?: boolean;
@@ -188,6 +180,7 @@ export default function EntitySheet({
   open,
   mode,
   entityType,
+  moduleKind,
   entityName,
   resizable = true,
   surfaceClassName = '',
@@ -539,10 +532,11 @@ export default function EntitySheet({
         aria-modal="true"
         aria-labelledby={headingId}
         tabIndex={-1}
+        data-sheet-module={moduleKind}
         data-creation-surface="drawer"
         data-closing={closing || undefined}
         className={`yushu-creation-sheet yushu-entity-sheet ${surfaceClassName} fixed right-0 top-0 bottom-0 z-50 flex flex-col bg-white shadow-2xl transition-colors max-md:!w-full`}
-        style={{ width: drawerWidth, maxWidth: '100%', ...surfaceStyle }}
+        style={{ width: drawerWidth, maxWidth: '100%', ...surfaceStyle, ...(moduleKind ? sheetPalette(moduleKind) : {}) }}
       >
         {/* Drag handle */}
         {resizable && <div
@@ -558,7 +552,7 @@ export default function EntitySheet({
         {/* ── Header ── */}
         <div className="yushu-creation-header flex-shrink-0 border-b border-gray-200">
           <div className="flex items-center gap-3 px-6 py-4 max-md:px-4">
-            {icon && <div className="yushu-creation-icon text-gray-500 flex-shrink-0">{icon}</div>}
+            {(moduleKind || icon) && <div className="yushu-creation-icon text-gray-500 flex-shrink-0">{moduleKind ? <ModuleEmblem kind={moduleKind}/> : icon}</div>}
             <div className="min-w-0 flex-1"><h2 id={headingId} className="text-lg font-semibold text-gray-900 break-words">{title}</h2><p className="yushu-creation-subtitle">{(i18n.language || 'zh-CN').startsWith('zh') ? (hideRex ? '配置基本信息，完成后保存生效' : '填写详情，或与智能体协作完成配置') : (hideRex ? 'Configure the details, then save your changes' : 'Configure the details or build together with your agent')}</p></div>
             <button
               onClick={onClose}

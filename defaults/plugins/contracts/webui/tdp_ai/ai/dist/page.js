@@ -1029,7 +1029,36 @@ function useAlertSearch(rows, en, resetPage, download, typeLabel, level, total) 
 }
 
 // src/SyslogBar.tsx
-var css2 = `.sl-bar,.sl-dialog header,.sl-dialog footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sl-bar{padding:10px 14px;background:var(--dt-panel);border:1px solid var(--dt-border);border-radius:12px;color:var(--dt-text-mid);font-size:12px}.sl-bar button,.sl-dialog button,.sl-dialog input,.sl-dialog select{border-radius:8px;border:1px solid var(--dt-border-strong);color:var(--dt-text);background:var(--dt-panel);padding:8px 12px;font-size:13px;min-width:0}.sl-bar button,.sl-dialog button{cursor:pointer;font-weight:600}.sl-bar button[aria-pressed=true],.sl-dialog .sl-save{background:var(--skin-selected,var(--dt-accent-soft));border-color:var(--skin-accent,var(--dt-accent));color:var(--dt-text)}.sl-dialog{width:min(550px,94vw);border:1px solid var(--dt-border);background:var(--dt-panel);color:var(--dt-text);border-radius:18px;margin:auto;padding:22px;font-size:13px;max-height:90dvh;overflow:auto}.sl-dialog::backdrop{background:#0a172866;backdrop-filter:blur(4px)}.sl-dialog form{display:grid;gap:15px}.sl-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}.sl-dialog label:not(.sl-enabled){display:grid;gap:5px}.sl-dialog .sl-enabled{display:flex;gap:6px;align-items:center}.sl-dialog header,.sl-dialog footer{justify-content:space-between}.sl-dialog p,.sl-dialog summary{color:var(--dt-text-mid);line-height:1.7}.sl-dialog code{white-space:pre-wrap;overflow-wrap:anywhere}.sl-dialog [role=alert]{color:var(--dt-red-text)}.sl-dialog .sl-help{background:var(--dt-panel-soft);border-radius:10px;padding:12px}.sl-dialog h2{font-size:18px;font-weight:650}`;
+var css2 = `.sl-bar,.sl-bar>button,.sl-dialog header,.sl-dialog footer,.sl-dialog .sl-enabled,.sl-dialog h2,.sl-dialog [role=status]{display:flex;align-items:center;gap:9px}
+.sl-bar>button{border:1px solid var(--dt-border-strong);color:var(--dt-text);background:var(--dt-panel);border-radius:10px;padding:0 13px;height:36px;font-size:13px;font-weight:650;cursor:pointer}
+.sl-bar>button:hover{border-color:var(--dt-accent);background:var(--dt-accent-soft)}
+.sl-dialog{--sl:#317fe1;--sl-edge:color-mix(in srgb,var(--sl) 38%,var(--dt-border));--sl-soft:color-mix(in srgb,var(--sl) 10%,var(--dt-panel));box-sizing:border-box;width:min(570px,94vw);border:1px solid var(--dt-border);border-radius:21px;padding:0;background:var(--dt-panel);color:var(--dt-text);font:14px/1.5 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;letter-spacing:.01em;box-shadow:0 24px 92px #09193238;max-height:92dvh;overflow:auto;margin:auto}
+.sl-dialog::backdrop{background:#0d182c60;backdrop-filter:blur(5px)}.sl-dialog form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:0 22px}.sl-dialog header{justify-content:space-between;flex-wrap:wrap;margin:0 -22px;padding:19px 22px;background:linear-gradient(110deg,var(--sl-soft),var(--dt-panel));border-bottom:1px solid var(--sl-edge)}
+.sl-dialog h2{font-size:18px;font-weight:720;letter-spacing:-.025em;margin:0;color:var(--dt-text);gap:11px}.sl-dialog h2 svg{width:36px;height:36px}.sl-dialog [role=status]{color:var(--dt-text-mid);font-size:12px;gap:6px;font-weight:500;margin:3px 0 0 47px}.sl-dialog [role=status]:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--dt-text-muted)}.sl-dialog [data-running=true]:before{background:#19b287;box-shadow:0 0 0 3px #19b28721}
+.sl-dialog .sl-enabled{position:relative;cursor:pointer;white-space:nowrap;font-weight:620;font-size:13px}.sl-enabled input{position:absolute;opacity:0;width:1px;height:1px}.sl-enabled i{background:color-mix(in srgb,var(--dt-text-muted) 48%,var(--dt-panel));width:39px;height:23px;border-radius:16px;box-sizing:border-box;padding:3px;transition:background .18s}.sl-enabled i:after{content:'';display:block;width:17px;height:17px;background:white;border-radius:50%;box-shadow:0 1px 4px #0003;transition:transform .18s}.sl-enabled input:checked+i{background:var(--sl)}.sl-enabled input:checked+i:after{transform:translateX(16px)}.sl-enabled input:focus-visible+i{outline:2px solid var(--sl);outline-offset:3px}
+.sl-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.sl-dialog label:not(.sl-enabled){display:grid;gap:6px;min-width:0;color:var(--dt-text-mid);font-weight:600;font-size:13px}
+.sl-dialog label:not(.sl-enabled) :is(input,select),.sl-dialog footer button{box-sizing:border-box;border-radius:10px;border:1px solid var(--dt-border-strong);background:var(--dt-panel-soft);color:var(--dt-text);min-width:0;height:40px;padding:0 12px;font-family:inherit;font-weight:500;font-size:14px;width:100%;font-variant-numeric:tabular-nums}.sl-dialog label:not(.sl-enabled) :is(input,select):focus{outline:none;border-color:var(--sl);box-shadow:0 0 0 3px var(--sl-soft)}
+.sl-dialog .sl-help{padding:12px 14px;border:1px solid var(--dt-border);border-radius:12px;background:var(--dt-panel-soft);color:var(--dt-text-mid);font-size:12px;line-height:1.75}.sl-help p{margin:0 0 4px}.sl-help summary{cursor:pointer;font-weight:650;color:var(--dt-text)}.sl-help code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:7px}.sl-dialog [role=alert]{color:var(--dt-red-text)}
+.sl-dialog footer{position:sticky;bottom:0;background:var(--dt-panel);justify-content:flex-end;border-top:1px solid var(--dt-border);margin:0 -22px;padding:15px 22px;flex-wrap:wrap}.sl-dialog footer span{font-size:12px;color:var(--dt-text-mid);margin-right:auto}.sl-dialog footer button{font-weight:650;font-size:13px;width:auto;min-width:84px;cursor:pointer;padding:0 18px;height:37px}.sl-dialog footer .sl-save{background:var(--sl);color:white;border-color:var(--sl-edge)}.sl-dialog footer button:hover{box-shadow:0 2px 9px var(--sl-edge)}.sl-dialog button:disabled{opacity:.5;cursor:wait}
+@media(max-width:500px){.sl-fields{grid-template-columns:1fr}.sl-dialog footer span:not(:empty){width:100%}.sl-dialog header{gap:12px}.sl-dialog h2{font-size:16px}.sl-dialog .sl-enabled{margin-left:auto}}
+`;
+function ReceiverMark() {
+  return /* @__PURE__ */ jsxs("svg", { "aria-hidden": "true", viewBox: "0 0 32 32", width: "19", height: "19", children: [
+    /* @__PURE__ */ jsx("rect", { width: "32", height: "32", rx: "10", fill: "#287fe3" }),
+    /* @__PURE__ */ jsx("path", { fill: "#41c9ed", d: "M0 11Q1 0 11 0h11q9 0 10 9L0 24Z" }),
+    /* @__PURE__ */ jsx("circle", { cx: "16", cy: "16", r: "3", fill: "white" }),
+    /* @__PURE__ */ jsx(
+      "path",
+      {
+        stroke: "white",
+        strokeWidth: "2.2",
+        fill: "none",
+        strokeLinecap: "round",
+        d: "M11 12q-3 4 0 8m10-8q3 4 0 8M8 8Q2 16 8 24M24 8q6 8 0 16"
+      }
+    )
+  ] });
+}
 function SyslogBar({ refresh, en }) {
   const tr = (cn, english) => en ? english : cn;
   const [state, set] = useState();
@@ -1088,10 +1117,7 @@ function SyslogBar({ refresh, en }) {
     }
   }
   return /* @__PURE__ */ jsxs("div", { className: "sl-bar", children: [
-    /* @__PURE__ */ jsxs("style", { children: [
-      css2,
-      `.sl-bar{padding:0;border:none;background:none}.sl-bar>button{display:flex;align-items:center;gap:7px;height:36px}.sl-bar>button:hover{border-color:var(--dt-accent);background:var(--dt-accent-soft)}`
-    ] }),
+    /* @__PURE__ */ jsx("style", { children: css2 }),
     /* @__PURE__ */ jsxs(
       "button",
       {
@@ -1106,22 +1132,7 @@ function SyslogBar({ refresh, en }) {
         },
         children: [
           " ",
-          /* @__PURE__ */ jsxs(
-            "svg",
-            {
-              width: "18",
-              height: "18",
-              viewBox: "0 0 24 24",
-              fill: "none",
-              stroke: state?.running ? "#14b886" : "#508eea",
-              strokeWidth: "2.3",
-              strokeLinecap: "round",
-              children: [
-                /* @__PURE__ */ jsx("circle", { cx: "12", cy: "12", r: "2", fill: "currentColor" }),
-                /* @__PURE__ */ jsx("path", { d: "M7 8q-3 4 0 8m10-8q3 4 0 8M4 4Q-2 12 4 20M20 4q6 8 0 16" })
-              ]
-            }
-          ),
+          /* @__PURE__ */ jsx(ReceiverMark, {}),
           tr("Syslog \u63A5\u5165", "Syslog settings")
         ]
       }
@@ -1145,20 +1156,28 @@ function SyslogBar({ refresh, en }) {
             },
             children: [
               /* @__PURE__ */ jsxs("header", { children: [
-                /* @__PURE__ */ jsx("h2", { children: tr("\u901A\u7528 Syslog \u63A5\u5165", "Syslog receiver") }),
+                /* @__PURE__ */ jsxs("div", { children: [
+                  /* @__PURE__ */ jsxs("h2", { children: [
+                    /* @__PURE__ */ jsx(ReceiverMark, {}),
+                    tr("\u901A\u7528 Syslog \u63A5\u5165", "Syslog receiver")
+                  ] }),
+                  /* @__PURE__ */ jsx("div", { role: "status", "data-running": !!state?.running, children: state?.running ? `${state.transport.toUpperCase()} :${state.port} \xB7 ${tr("\u5DF2\u63A5\u6536", "Received")} ${state.received} \xB7 ${tr("\u4E22\u5F03", "Dropped")} ${state.dropped}` : tr("\u672A\u76D1\u542C", "Not listening") })
+                ] }),
+                " ",
                 /* @__PURE__ */ jsxs("label", { className: "sl-enabled", children: [
                   /* @__PURE__ */ jsx(
                     "input",
                     {
                       type: "checkbox",
+                      role: "switch",
                       checked: edit.enabled,
                       onChange: (e) => draft({ ...edit, enabled: e.target.checked })
                     }
                   ),
+                  /* @__PURE__ */ jsx("i", { "aria-hidden": "true" }),
                   tr("\u5F00\u542F\u76D1\u542C", "Enable")
                 ] })
               ] }),
-              /* @__PURE__ */ jsx("div", { role: "status", children: state?.running ? `${state.transport.toUpperCase()} :${state.port} \xB7 ${tr("\u5DF2\u63A5\u6536", "Received")} ${state.received} \xB7 ${tr("\u4E22\u5F03", "Dropped")} ${state.dropped}` : tr("\u672A\u76D1\u542C", "Not listening") }),
               /* @__PURE__ */ jsx("div", { className: "sl-fields", children: ["host", "port", "transport", "vendor"].map((k, i) => /* @__PURE__ */ jsxs("label", { children: [
                 (en ? ["Local IP", "Port", "Transport", "Fallback vendor"] : ["\u672C\u673A\u76D1\u542C IP", "\u76D1\u542C\u7AEF\u53E3", "\u63A5\u6536\u534F\u8BAE", "\u9ED8\u8BA4\u5382\u5546\uFF08\u53EF\u9009\uFF09"])[i],
                 k === "transport" ? /* @__PURE__ */ jsxs(

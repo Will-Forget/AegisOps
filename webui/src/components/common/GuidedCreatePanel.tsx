@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Sparkles } from '@/components/common/ActionMarks';
 import type { ChatGuideAction } from './ChatGuideDock';
 import GuideInfoIcon from './GuideInfoIcon';
 

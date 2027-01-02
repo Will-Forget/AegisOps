@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import csv
+import ipaddress
+import re
 import hashlib
 import hmac
 import io
@@ -70,6 +72,14 @@ def init_db():
         CREATE TABLE IF NOT EXISTS assets (
           id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, address TEXT NOT NULL,
           department TEXT NOT NULL DEFAULT '', importance TEXT NOT NULL DEFAULT '普通', created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS asset_cards (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          icon TEXT NOT NULL DEFAULT 'auto', revision INTEGER NOT NULL DEFAULT 1);
+        CREATE TABLE IF NOT EXISTS card_members (
+          card_id INTEGER NOT NULL REFERENCES asset_cards(id) ON DELETE CASCADE,
+          asset_id INTEGER NOT NULL REFERENCES assets(id) ON DELETE CASCADE,
+          PRIMARY KEY(card_id,asset_id));
+        CREATE INDEX IF NOT EXISTS idx_card_asset ON card_members(asset_id);
         CREATE TABLE IF NOT EXISTS vulnerabilities (
           id INTEGER PRIMARY KEY, title TEXT NOT NULL, severity TEXT NOT NULL, category TEXT NOT NULL,
           source TEXT NOT NULL, asset_id INTEGER NOT NULL REFERENCES assets(id), location TEXT NOT NULL DEFAULT '',
@@ -92,6 +102,14 @@ def init_db():
         CREATE INDEX IF NOT EXISTS idx_attempts ON attempts(key,at);
         ''')
 
+
+        if 'deleted_at' not in {r[1] for r in con.execute('PRAGMA table_info(vulnerabilities)')}:
+            con.execute('ALTER TABLE vulnerabilities ADD COLUMN deleted_at TEXT')
+        cols={r[1] for r in con.execute('PRAGMA table_info(assets)')}
+        if 'endpoint_data' not in cols:
+            con.execute("ALTER TABLE assets ADD COLUMN endpoint_data TEXT NOT NULL DEFAULT '[]'")
+        if 'address_revision' not in cols:
+            con.execute('ALTER TABLE assets ADD COLUMN address_revision INTEGER NOT NULL DEFAULT 0')
 
 init_db()
 app = FastAPI(title="VulnOps 漏洞运营", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None)
@@ -144,9 +162,105 @@ class ActiveUpdate(Model):
     active: bool
 
 
+class Endpoint(Model):
+    id: str = Field(default='', max_length=40)
+    domain: str = Field(default='', max_length=253)
+    ip: str = Field(default='', max_length=45)
+    port: int | None = Field(default=None, ge=1, le=65535, strict=True)
+    legacy: str = Field(default='', max_length=300)
+
+    @field_validator('ip')
+    @classmethod
+    def valid_ip(cls, value):
+        if '%' in value:
+            raise ValueError('IP 格式无效')
+        return str(ipaddress.ip_address(value)) if value else ''
+
+    @field_validator('domain')
+    @classmethod
+    def valid_domain(cls, value):
+        if not value:
+            return ''
+        name = value.lower().removesuffix('.')
+        labels = name.encode('idna').decode('ascii').split('.')
+        if all(part.isdecimal() for part in labels) or any(not re.fullmatch(r'[a-zA-Z0-9_](?:[a-zA-Z0-9_-]{0,61}[a-zA-Z0-9_])?', x) for x in labels):
+            raise ValueError('请填写域名，不含协议、路径或端口')
+        return name
+
+
+def old_endpoint(address):
+    result = dict(id='main',domain='',ip='',port=None,legacy='')
+    try:
+        result['ip'] = str(ipaddress.ip_address(address))
+    except ValueError:
+        host = address
+        match = re.fullmatch(r'(\[[^\]]+\]|[^:]+):(\d{1,5})', address)
+        if match and 0 < int(match[2]) < 65536:
+            host, result['port'] = match[1].strip('[]'), int(match[2])
+        try:
+            result['ip'] = str(ipaddress.ip_address(host))
+        except ValueError:
+            try:
+                result['domain'] = Endpoint(domain=host).domain
+            except ValueError:
+                result.update(legacy=address,port=None)
+    return result
+
+
+def endpoint_list(asset):
+    return json.loads(asset['endpoint_data']) or [old_endpoint(asset['address'])]
+
+
+def expose_endpoints(asset):
+    asset['endpoints'] = endpoint_list(asset)
+    del asset['endpoint_data']
+    return asset
+
+
+def save_addresses(con, aid, data, old=None):
+    if data.endpoints is None:
+        if not data.address:
+            raise HTTPException(422,'请填写域名或 IP')
+        if old and old['endpoint_data'] != '[]' and data.address != old['address']:
+            raise HTTPException(409,'请从新版资产编辑窗口更新地址')
+        return data.address
+    if old and data.address_revision != old['address_revision']:
+        raise HTTPException(409,'地址已更新，请刷新后重试')
+    known = {e['id']: e for e in endpoint_list(old)} if old else {}
+    rows, seen, keys = [], set(), set()
+    for item in data.endpoints:
+        e = item.model_dump()
+        if e['id'] and e['id'] not in known:
+            raise HTTPException(409,'地址已失效，请刷新后重试')
+        key = e['id'] or ('main' if not old and not rows else secrets.token_hex(12))
+        if e['legacy'] and (e['legacy'] != known.get(key,{}).get('legacy') or e['domain'] or e['ip'] or e['port']):
+            raise HTTPException(422,'请将旧标识替换为域名或 IP')
+        if not (e['domain'] or e['ip'] or e['legacy']):
+            raise HTTPException(422,'每项资产请至少填写域名或 IP')
+        identity = (e['domain'].encode('idna'), e['ip'], e['port'], e['legacy'])
+        if identity in seen or key in keys:
+            raise HTTPException(422,'域名、IP 和端口组合不能重复')
+        seen.add(identity); keys.add(key); e['id']=key; rows.append(e)
+    if old and set(known)-keys and con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='asset_software'").fetchone():
+        inv = con.execute('SELECT inventory FROM asset_software WHERE asset_id=?',(aid,)).fetchone()
+        if inv and any(s.get('endpoint_id','main') not in keys for s in json.loads(inv[0])):
+            raise HTTPException(409,'该地址仍有产品登记，请先核对并移除其组件')
+    if not old or rows != list(known.values()):
+        con.execute('UPDATE assets SET endpoint_data=?,address_revision=address_revision+1 WHERE id=?', (json.dumps(rows,ensure_ascii=False),aid))
+    first=rows[0]
+    host=first['domain'] or first['ip'] or first['legacy']
+    if first['port']:
+        host = f'[{host}]' if ':' in host else host
+        return f"{host}:{first['port']}"
+    return host
+
+
+
 class AssetCreate(Model):
+    endpoints: list[Endpoint] | None = Field(default=None,min_length=1,max_length=100)
+    address_revision: int = 0
     name: str = Field(min_length=1, max_length=100)
-    address: str = Field(min_length=1, max_length=300)
+    address: str = Field(default="", max_length=300)
     department: str = Field(default="", max_length=80)
     importance: Literal["核心", "重要", "普通"] = "普通"
 
@@ -233,7 +347,7 @@ VULN_SELECT = '''SELECT v.*, a.name AS asset_name,a.address AS asset_address,a.d
 
 
 def get_vuln(con, vuln_id, user):
-    row = con.execute(VULN_SELECT + " WHERE v.id=?", (vuln_id,)).fetchone()
+    row = con.execute(VULN_SELECT + " WHERE v.id=? AND v.deleted_at IS NULL", (vuln_id,)).fetchone()
     if not row or (user["role"] == "owner" and row["owner_id"] != user["id"]):
         raise HTTPException(404, "漏洞不存在或无访问权限")
     return dict(row)
@@ -350,7 +464,7 @@ def update_user(uid: int, data: ActiveUpdate, user=Depends(current_user)):
         target = con.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
         if not target:
             raise HTTPException(404, "成员不存在")
-        if not data.active and con.execute("SELECT COUNT(*) FROM vulnerabilities WHERE owner_id=? AND status!='closed'", (uid,)).fetchone()[0]:
+        if not data.active and con.execute("SELECT COUNT(*) FROM vulnerabilities WHERE owner_id=? AND deleted_at IS NULL AND status!='closed'", (uid,)).fetchone()[0]:
             raise HTTPException(409, "请先转派该成员未关闭的漏洞")
         con.execute("UPDATE users SET active=? WHERE id=?", (int(data.active), uid))
         if not data.active:
@@ -359,20 +473,94 @@ def update_user(uid: int, data: ActiveUpdate, user=Depends(current_user)):
     return {"ok": True}
 
 
+class AssetCard(Model):
+    name: str = Field(min_length=1, max_length=100)
+    icon: Literal['auto','web','server','database','network','business','identity'] = 'auto'
+    asset_ids: list[int] = Field(default_factory=list, max_length=500)
+    revision: int = Field(default=0, ge=0)
+
+
+@app.get('/api/asset-cards')
+def list_cards(user=Depends(current_user)):
+    with db() as con:
+        cards = {r['id']: dict(r, asset_ids=[]) for r in con.execute('SELECT * FROM asset_cards ORDER BY id DESC')}
+        for r in con.execute('SELECT * FROM card_members ORDER BY asset_id DESC'):
+            cards[r['card_id']]['asset_ids'].append(r['asset_id'])
+    return list(cards.values())
+
+
+def write_card(data, user, cid=None):
+    manager(user)
+    ids = set(data.asset_ids)
+    with db() as con:
+        if ids:
+            slots = ','.join('?' for _ in ids)
+            if con.execute(f'SELECT COUNT(*) FROM assets WHERE id IN ({slots})', tuple(ids)).fetchone()[0] != len(ids):
+                raise HTTPException(409, '部分资产已移除，请刷新后重新选择')
+        if con.execute('SELECT 1 FROM asset_cards WHERE name=? AND id!=?', (data.name, cid or 0)).fetchone():
+            raise HTTPException(409, '业务卡片名称已存在')
+        if cid is None:
+            cid = con.execute('INSERT INTO asset_cards(name,icon) VALUES(?,?)', (data.name,data.icon)).lastrowid
+            action = '创建业务卡片'
+        else:
+            changed = con.execute('UPDATE asset_cards SET name=?,icon=?,revision=revision+1 WHERE id=? AND revision=?',
+                                  (data.name,data.icon,cid,data.revision))
+            if not changed.rowcount:
+                raise HTTPException(409, '卡片已变更，请刷新后重试')
+            con.execute('DELETE FROM card_members WHERE card_id=?', (cid,))
+            action = '编辑业务卡片'
+        con.executemany('INSERT INTO card_members(card_id,asset_id) VALUES(?,?)', [(cid,aid) for aid in ids])
+        event(con,user['id'],action,f'#{cid} / {data.name} / {len(ids)} 项资产')
+    return {'id':cid}
+
+
+@app.post('/api/asset-cards', status_code=201)
+def new_card(data: AssetCard, user=Depends(current_user)):
+    return write_card(data,user)
+
+
+@app.put('/api/asset-cards/{cid}')
+def update_card(cid: int, data: AssetCard, user=Depends(current_user)):
+    return write_card(data,user,cid)
+
+
+@app.delete('/api/asset-cards/{cid}')
+def remove_card(cid: int, revision: int, user=Depends(current_user)):
+    manager(user)
+    with db() as con:
+        if not con.execute('DELETE FROM asset_cards WHERE id=? AND revision=?',(cid,revision)).rowcount:
+            raise HTTPException(409,'卡片已变更，请刷新后重试')
+        event(con,user['id'],'解散业务卡片',f'#{cid} / 保留全部资产')
+    return {'ok': True}
+
+
+class NewAsset(AssetCreate):
+    card_id: int | None = Field(default=None, gt=0)
+
+
+
 @app.get("/api/assets")
 def assets(q: str = Query(default="", max_length=200), user=Depends(current_user)):
     scope = " AND v.owner_id=?" if user["role"] == "owner" else ""
     with db() as con:
-        rows = con.execute(f"SELECT a.*,COUNT(v.id) AS total,COALESCE(SUM(v.status!='closed'),0) AS open_count FROM assets a LEFT JOIN vulnerabilities v ON v.asset_id=a.id{scope} WHERE instr(lower(a.name || ' ' || a.address || ' ' || a.department),lower(?))>0 GROUP BY a.id ORDER BY a.id DESC", ((user["id"],) if scope else ()) + (q.strip(),)).fetchall()
-    return [dict(r) for r in rows]
+        rows = con.execute(f"SELECT a.*,COUNT(v.id) AS total,COALESCE(SUM(v.status!='closed'),0) AS open_count FROM assets a LEFT JOIN vulnerabilities v ON v.asset_id=a.id AND v.deleted_at IS NULL{scope} WHERE instr(lower(a.name || ' ' || a.address || ' ' || a.endpoint_data || ' ' || a.department),lower(?))>0 GROUP BY a.id ORDER BY a.id DESC", ((user["id"],) if scope else ()) + (q.strip(),)).fetchall()
+    return [expose_endpoints(dict(r)) for r in rows]
 
 
 @app.post("/api/assets", status_code=201)
-def create_asset(data: AssetCreate, user=Depends(current_user)):
+def create_asset(data: NewAsset, user=Depends(current_user)):
     manager(user)
     try:
         with db() as con:
             aid = con.execute("INSERT INTO assets(name,address,department,importance,created_at) VALUES(?,?,?,?,?)", (data.name, data.address, data.department, data.importance, now())).lastrowid
+            address = save_addresses(con,aid,data)
+            con.execute('UPDATE assets SET address=? WHERE id=?',(address,aid))
+            if data.card_id:
+                if not con.execute('UPDATE asset_cards SET revision=revision+1 WHERE id=?',(data.card_id,)).rowcount:
+                    raise HTTPException(409,'业务卡片已移除')
+                if con.execute('SELECT COUNT(*) FROM card_members WHERE card_id=?',(data.card_id,)).fetchone()[0] >= 500:
+                    raise HTTPException(409,'单张卡片最多 500 项资产')
+                con.execute('INSERT INTO card_members(card_id,asset_id) VALUES(?,?)',(data.card_id,aid))
             event(con, user["id"], "登记资产", data.name)
     except sqlite3.IntegrityError:
         raise HTTPException(409, "资产名称已存在")
@@ -386,8 +574,11 @@ def edit_asset(asset_id: int, data: AssetCreate, user=Depends(current_user)):
         with db() as con:
             old=con.execute("SELECT * FROM assets WHERE id=?",(asset_id,)).fetchone()
             if not old: raise HTTPException(404,"资产不存在")
-            con.execute("UPDATE assets SET name=?,address=?,department=?,importance=? WHERE id=?",(data.name,data.address,data.department,data.importance,asset_id))
-            changed=[key for key,value in data.model_dump().items() if old[key]!=value]
+            address = save_addresses(con,asset_id,data,old)
+            con.execute("UPDATE assets SET name=?,address=?,department=?,importance=? WHERE id=?",(data.name,address,data.department,data.importance,asset_id))
+            changed=[key for key in ('name','department','importance') if old[key]!=getattr(data,key)]
+            if address!=old['address'] or data.endpoints is not None:
+                changed.append('地址')
             event(con,user['id'],"编辑资产",f"资产 #{asset_id} / {data.name} / 字段：{', '.join(changed) or '无变更'}")
     except sqlite3.IntegrityError:
         raise HTTPException(409,"资产名称已存在")
@@ -402,13 +593,14 @@ def delete_asset(asset_id: int, user=Depends(current_user)):
         if not asset: raise HTTPException(404,"资产不存在")
         if con.execute("SELECT COUNT(*) FROM vulnerabilities WHERE asset_id=?",(asset_id,)).fetchone()[0]:
             raise HTTPException(409,"资产仍有关联漏洞，请先将漏洞关联到其他资产后再删除")
+        con.execute('UPDATE asset_cards SET revision=revision+1 WHERE id IN (SELECT card_id FROM card_members WHERE asset_id=?)',(asset_id,))
         con.execute("DELETE FROM assets WHERE id=?",(asset_id,))
         event(con,user['id'],"删除资产",f"资产 #{asset_id} / {asset['name']} / {asset['address']}")
     return {"ok":True}
 
 
 def selection(user, q="", severity="", status="", owner_id=None, overdue=False, mine=False, asset_id=None, *, discovered_from=None, discovered_to=None):
-    where, args = ["1=1"], []
+    where, args = ["v.deleted_at IS NULL"], []
     if user["role"] == "owner" or mine:
         where.append("v.owner_id=?")
         args.append(user["id"])
@@ -479,6 +671,32 @@ def vulnerability(vid: int, user=Depends(current_user)):
         result["events"] = [dict(r) for r in con.execute("SELECT e.*,u.name AS actor FROM events e JOIN users u ON u.id=e.actor_id WHERE vuln_id=? ORDER BY e.id DESC", (vid,))]
         result["attachments"] = [dict(r) for r in con.execute("SELECT a.id,a.filename,a.size,a.created_at,u.name AS actor FROM attachments a JOIN users u ON u.id=a.actor_id WHERE vuln_id=? ORDER BY a.id DESC", (vid,))]
     return result
+
+
+class DeleteVulnerability(Model):
+    version: int = Field(gt=0, strict=True)
+    confirmed: Literal[True]
+    reason: str = Field(default="", max_length=300)
+
+
+@app.delete("/api/vulnerabilities/{vid}")
+def delete_vulnerability(vid: int, data: DeleteVulnerability, user=Depends(current_user)):
+    admin(user)
+    with db() as con:
+        item = get_vuln(con, vid, user)
+        if item['version'] != data.version:
+            raise HTTPException(409, '记录已更新，请重新打开详情后再删除')
+        stamp = now()
+        con.execute('UPDATE vulnerabilities SET deleted_at=?,updated_at=?,version=version+1 WHERE id=?',
+                    (stamp,stamp,vid))
+        # Optional integrations must no longer link to the removed record.
+        tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'ti_findings' in tables:
+            con.execute("UPDATE ti_findings SET vulnerability_id=NULL,status='pending',evidence='',reviewed_by=NULL,reviewed_at=NULL,updated=? WHERE vulnerability_id=?", (stamp,vid))
+        if 'tdp_vulnerability_imports' in tables:
+            con.execute("UPDATE tdp_vulnerability_imports SET vulnerability_id=NULL,status='failed',error='关联漏洞已删除，可重新转入' WHERE vulnerability_id=?", (vid,))
+        event(con,user['id'],'删除漏洞',f"VUL-{vid:05d} · {item['title']} · {data.reason or '未填写原因'}",vid)
+    return {'ok': True}
 
 
 @app.put("/api/vulnerabilities/{vid}")

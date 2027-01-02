@@ -174,55 +174,55 @@ html [data-aegis-scene=vulnops] #overview-date-form button[type=submit] {
 html [data-aegis-scene=vulnops] #overview-date-form button[type=submit]:hover { background:color-mix(in srgb,rgb(var(--ui-action, 190 215 157)) 85%,white) !important; }
 
 /* The date grid is part of the scene dialog, so all states follow the active skin. */
-html [data-aegis-scene=vulnops] #overview-date-form {
+html [data-aegis-scene=vulnops] :is(#overview-date-form,.issue-editor) {
   --date-surface:var(--skin-surface,#fff);--date-raised:var(--skin-raised,#f2f6ee);
   --date-line:var(--skin-border,#dce6d5);--date-text:var(--skin-text,#23372a);
   --date-muted:var(--skin-secondary,#50604e);--date-accent:var(--skin-accent,#42602f);
   --date-selected:var(--skin-selected,#e9f2df);--date-fill:var(--skin-buttonTo,#bed79d);
   --date-on-fill:var(--skin-buttonText,#24371d);
 }
-html.dark [data-aegis-scene=vulnops] #overview-date-form {
+html.dark [data-aegis-scene=vulnops] :is(#overview-date-form,.issue-editor) {
   --date-surface:var(--skin-surface,#263025);--date-raised:var(--skin-raised,#303a2d);
   --date-line:var(--skin-border,#435238);--date-text:var(--skin-text,#e5efdc);
   --date-muted:var(--skin-secondary,#bfccb7);--date-accent:var(--skin-accent,#c5e9a4);
   --date-selected:var(--skin-selected,#384833);
 }
-#overview-date-form .overview-date-field { display:grid;gap:6px;min-width:0;font-size:12px;color:var(--date-muted); }
-#overview-date-form :is(.date-field-trigger,.overview-calendar button) {
+:is(#overview-date-form,.issue-editor) .overview-date-field { display:grid;gap:6px;min-width:0;font-size:12px;color:var(--date-muted); }
+:is(#overview-date-form,.issue-editor) :is(.date-field-trigger,.overview-calendar button) {
   display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:34px;
   padding:6px 9px;border:1px solid transparent;border-radius:8px;background:var(--date-surface)!important;
   color:var(--date-text)!important;box-shadow:none!important;font-variant-numeric:tabular-nums;
 }
-#overview-date-form .date-field-trigger { justify-content:flex-start;width:100%;min-height:38px;border-color:var(--date-line)!important; }
-#overview-date-form .date-field-trigger>span { flex:1;text-align:start; }
-#overview-date-form .date-field-trigger .icon { width:15px;height:15px;color:var(--date-accent); }
-#overview-date-form .overview-calendar {
+:is(#overview-date-form,.issue-editor) .date-field-trigger { justify-content:flex-start;width:100%;min-height:38px;border-color:var(--date-line)!important; }
+:is(#overview-date-form,.issue-editor) .date-field-trigger>span { flex:1;text-align:start; }
+:is(#overview-date-form,.issue-editor) .date-field-trigger .icon { width:15px;height:15px;color:var(--date-accent); }
+:is(#overview-date-form,.issue-editor) .overview-calendar {
   width:min(100%,330px);margin:12px auto 0;padding:12px;border:1px solid var(--date-line);
   border-radius:12px;background:var(--date-surface);color:var(--date-text);box-shadow:0 8px 22px #00000013;
 }
-#overview-date-form .overview-calendar[hidden] { display:none; }
-#overview-date-form :is(.overview-calendar-header,.overview-calendar-footer) { display:flex;align-items:center;justify-content:space-between;gap:8px; }
-#overview-date-form .overview-calendar-header small { display:block;color:var(--date-muted); }
-#overview-date-form .overview-calendar-header strong { font-size:15px; }
-#overview-date-form .overview-calendar-nav { display:flex;gap:4px; }
-#overview-date-form .overview-calendar-nav button { background:var(--date-raised)!important;border-color:var(--date-line); }
-#overview-date-form .overview-calendar-nav .icon { width:16px;height:16px; }
-#overview-date-form .overview-calendar-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px;margin:9px 0; }
-#overview-date-form .overview-calendar-grid>span { align-content:center;min-height:22px;color:var(--date-muted);font-size:11px; }
-#overview-date-form .overview-calendar-grid button { padding:0;min-height:32px; }
-#overview-date-form .overview-calendar button[aria-current=date] { border-color:var(--date-accent)!important;font-weight:700; }
-#overview-date-form .overview-calendar-footer { padding-top:7px;border-top:1px solid var(--date-line); }
-#overview-date-form .overview-calendar-footer button { color:var(--date-accent)!important; }
-html [data-aegis-scene=vulnops] #overview-date-form :is(.date-field-trigger[aria-expanded=true],.date-field-trigger:hover,.overview-calendar button:hover:not(:disabled)) {
+:is(#overview-date-form,.issue-editor) .overview-calendar[hidden] { display:none; }
+:is(#overview-date-form,.issue-editor) :is(.overview-calendar-header,.overview-calendar-footer) { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+:is(#overview-date-form,.issue-editor) .overview-calendar-header small { display:block;color:var(--date-muted); }
+:is(#overview-date-form,.issue-editor) .overview-calendar-header strong { font-size:15px; }
+:is(#overview-date-form,.issue-editor) .overview-calendar-nav { display:flex;gap:4px; }
+:is(#overview-date-form,.issue-editor) .overview-calendar-nav button { background:var(--date-raised)!important;border-color:var(--date-line); }
+:is(#overview-date-form,.issue-editor) .overview-calendar-nav .icon { width:16px;height:16px; }
+:is(#overview-date-form,.issue-editor) .overview-calendar-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px;margin:9px 0; }
+:is(#overview-date-form,.issue-editor) .overview-calendar-grid>span { align-content:center;min-height:22px;color:var(--date-muted);font-size:11px; }
+:is(#overview-date-form,.issue-editor) .overview-calendar-grid button { padding:0;min-height:32px; }
+:is(#overview-date-form,.issue-editor) .overview-calendar button[aria-current=date] { border-color:var(--date-accent)!important;font-weight:700; }
+:is(#overview-date-form,.issue-editor) .overview-calendar-footer { padding-top:7px;border-top:1px solid var(--date-line); }
+:is(#overview-date-form,.issue-editor) .overview-calendar-footer button { color:var(--date-accent)!important; }
+html [data-aegis-scene=vulnops] :is(#overview-date-form,.issue-editor) :is(.date-field-trigger[aria-expanded=true],.date-field-trigger:hover,.overview-calendar button:hover:not(:disabled)) {
   background:var(--date-selected)!important;color:var(--date-accent)!important;
 }
-html [data-aegis-scene=vulnops] #overview-date-form .overview-calendar button[aria-pressed=true] {
+html [data-aegis-scene=vulnops] :is(#overview-date-form,.issue-editor) .overview-calendar button[aria-pressed=true] {
   background:var(--date-fill)!important;color:var(--date-on-fill)!important;font-weight:700;
 }
-html [data-aegis-scene=vulnops] #overview-date-form :is(.date-field-trigger,.overview-calendar button):focus-visible {
+html [data-aegis-scene=vulnops] :is(#overview-date-form,.issue-editor) :is(.date-field-trigger,.overview-calendar button):focus-visible {
   outline:2px solid var(--date-accent)!important;outline-offset:1px;
 }
-#overview-date-form .overview-calendar button:disabled { opacity:.45;cursor:not-allowed; }
+:is(#overview-date-form,.issue-editor) .overview-calendar button:disabled { opacity:.45;cursor:not-allowed; }
 
 /* Source-specific actions keep vendor colors even when the workspace skin changes. */
 html [data-aegis-scene=intelligence] :is(.intel-filter,.group-heading) {

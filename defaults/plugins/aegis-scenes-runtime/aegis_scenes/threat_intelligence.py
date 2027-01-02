@@ -65,7 +65,7 @@ def product_match(product, text):
 
 
 def inventory_snapshot(asset, software):
-    return digest({'id': asset['id'], 'address': asset['address'], 'software': software})
+    return digest({'id': asset['id'], 'address': asset['address'], 'software': software, **({'addresses':asset['endpoint_data']} if dict(asset).get('endpoint_data','[]')!='[]' else {})})
 
 
 def scheduled_step(step):
@@ -186,11 +186,14 @@ def register(native):
     class Software(BaseModel):
         model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
         vendor: str = Field(default='', max_length=100)
-        product: str = Field(min_length=3, max_length=100)
+        product: str = Field(min_length=1, max_length=100)
         version: str = Field(default='', max_length=100)
 
     class Inventory(BaseModel):
+        endpoint_id: str = Field(default='main',max_length=40)
+        address_revision: int | None = None
         software: list[Software] = Field(max_length=40)
+        previous: list[Software] | None = Field(default=None,max_length=40)
 
     class Scan(BaseModel):
         days: int = Field(default=30, ge=1, le=3650)
@@ -425,6 +428,7 @@ def register(native):
         with native.db() as con:
             rows = [dict(r) for r in con.execute('SELECT a.*,s.inventory FROM assets a LEFT JOIN asset_software s ON s.asset_id=a.id ORDER BY a.id DESC')]
         for r in rows:
+            native.expose_endpoints(r)
             r['software'] = json.loads(r.pop('inventory') or '[]')
         return rows
 
@@ -433,8 +437,17 @@ def register(native):
         native.manager(user)
         data = [s.model_dump() for s in body.software]
         with native.db() as con:
-            asset(con, aid)
-            con.execute('INSERT OR REPLACE INTO asset_software VALUES(?,?)', (aid, json.dumps(data, ensure_ascii=False)))
+            a, all_items = asset(con, aid)
+            if body.endpoint_id not in {e['id'] for e in native.endpoint_list(a)} or (body.address_revision is not None and body.address_revision != a['address_revision']):
+                raise HTTPException(409,'资产地址已变更，请刷新后再登记')
+            current = [{k:v for k,v in entry.items() if k!='endpoint_id'} for entry in all_items if entry.get('endpoint_id','main')==body.endpoint_id]
+            if body.previous is not None and current != [s.model_dump() for s in body.previous]:
+                raise HTTPException(409, '清单已被其他人修改，请刷新后再登记')
+            if current == data:
+                return {'ok': True}
+            updated = [s for s in all_items if s.get('endpoint_id','main')!=body.endpoint_id]
+            updated.extend(data if body.endpoint_id=='main' else [dict(s,endpoint_id=body.endpoint_id) for s in data])
+            con.execute('INSERT OR REPLACE INTO asset_software VALUES(?,?)', (aid, json.dumps(updated, ensure_ascii=False)))
             con.execute("UPDATE ti_findings SET status='pending',evidence='',reviewed_by=NULL,reviewed_at=NULL WHERE asset_id=? AND vulnerability_id IS NULL", (aid,))
             native.event(con, user['id'], '更新资产软件清单', f'资产 #{aid} / {len(data)} 项产品；关联结果需重新匹配')
         return {'ok': True}
@@ -508,7 +521,7 @@ def register(native):
             i=con.execute('SELECT * FROM ti_items WHERE id=?',(f['item_id'],)).fetchone()
             # Match across all existing CVE records, not only this intelligence feed.
             cves=set(re.findall(r'CVE-\d{4}-\d{4,}',i['cve'].upper()))
-            candidates=con.execute('SELECT id,cve FROM vulnerabilities WHERE asset_id=?',(a['id'],)).fetchall()
+            candidates=con.execute('SELECT id,cve FROM vulnerabilities WHERE asset_id=? AND deleted_at IS NULL',(a['id'],)).fetchall()
             old=next((r for r in candidates if cves.intersection(re.findall(r'CVE-\d{4}-\d{4,}',r['cve'].upper()))),None)
             if old:
                 vid=old['id']

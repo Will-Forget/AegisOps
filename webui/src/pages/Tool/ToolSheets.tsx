@@ -628,7 +628,7 @@ export function MCPSheet({ onClose, onSaved, onRefresh }: MCPSheetProps) {
   const isTesting = connStatus === 'testing';
 
   return (
-    <EntitySheet
+    <EntitySheet moduleKind="tools"
       open
       mode="create"
       entityType={t('sheet.mcpEntityType')}
@@ -717,7 +717,7 @@ export function APISheet({ onClose }: APISheetProps) {
   const handleSubmit = () => {};
 
   return (
-    <EntitySheet
+    <EntitySheet moduleKind="tools"
       open
       mode="create"
       entityType={t('sheet.apiEntityType')}
@@ -786,7 +786,7 @@ export function GenerateToolSheet({ onClose }: GenerateToolSheetProps) {
   };
 
   return (
-    <EntitySheet
+    <EntitySheet moduleKind="tools"
       open
       mode="create"
       entityType={t('sheet.generateEntityType')}

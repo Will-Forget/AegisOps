@@ -1,7 +1,7 @@
 import ChatAvatar from '@/components/common/ChatAvatar';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Clock, Plus } from 'lucide-react';
+import { AlertCircle, Clock, Plus } from '@/components/common/ActionMarks';
 import SessionChat, {
   NodeRef,
   buildInstructionDisplayText,

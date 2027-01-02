@@ -290,7 +290,7 @@ ${fields}
   const icon = isRecurring ? <Calendar className="w-5 h-5" /> : <Clock className="w-5 h-5" />;
 
   return (
-    <EntitySheet
+    <EntitySheet moduleKind="task"
       open
       mode={isEdit ? 'edit' : 'create'}
       entityType={t('taskSheet.entityType')}

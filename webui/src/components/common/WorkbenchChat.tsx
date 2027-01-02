@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Bot, Plus } from "lucide-react";
+import { Bot, Plus } from '@/components/common/ActionMarks';
 import SessionChat from "./SessionChat";
 import GuidedCreatePanel from "./GuidedCreatePanel";
 import WorkbenchModelPicker from "./WorkbenchModelPicker";

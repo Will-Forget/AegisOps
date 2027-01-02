@@ -84,6 +84,19 @@ async function req(path, data, method = "POST") {
   return b;
 }
 var labels = { new: "\u5F85\u542F\u52A8", queued: "\u5F85\u8C03\u67E5", investigating: "\u8C03\u67E5\u4E2D", closed: "\u5DF2\u5F52\u6863", running: "\u6267\u884C\u4E2D", review: "\u5F85\u590D\u6838", failed: "\u6267\u884C\u5931\u8D25", interrupted: "\u5DF2\u4E2D\u65AD", completed: "\u5B8C\u6210", blocked: "\u5F85\u914D\u7F6E", partial: "\u90E8\u5206\u5B8C\u6210", submitted: "\u5DF2\u63D0\u4EA4", downloaded: "\u5DF2\u4E0B\u8F7D" };
+function IncidentAction({ kind }) {
+  return /* @__PURE__ */ jsx("svg", { "aria-hidden": "true", width: "18", height: "18", viewBox: "0 0 24 24", style: { flexShrink: 0, stroke: "none", verticalAlign: "middle" }, children: kind === "search" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
+    /* @__PURE__ */ jsx("path", { fill: "#5045cd", d: "m14 18 4-4 6 6-4 4z" }),
+    /* @__PURE__ */ jsx("circle", { fill: "#3489f2", cx: "10", cy: "10", r: "9" }),
+    /* @__PURE__ */ jsx("path", { fill: "white", d: "M10 3q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" })
+  ] }) : kind === "back" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
+    /* @__PURE__ */ jsx("rect", { width: "22", height: "22", x: "1", y: "1", fill: "#4c8de9", rx: "7" }),
+    /* @__PURE__ */ jsx("path", { d: "m12 5-7 7 7 7v-5h7v-4h-7Z", fill: "white" })
+  ] }) : /* @__PURE__ */ jsxs(Fragment2, { children: [
+    /* @__PURE__ */ jsx("path", { d: "M9 1h6v9h5l-8 8-8-8h5Z", fill: "#276ce0" }),
+    /* @__PURE__ */ jsx("path", { d: "M2 16v6h20v-6h-4v3H6v-3Z", fill: "#138c82" })
+  ] }) });
+}
 function Icon({ type = "shield" }) {
   return /* @__PURE__ */ jsx("svg", { "aria-hidden": "true", width: "21", height: "21", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round", children: type === "file" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
     /* @__PURE__ */ jsx("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" }),
@@ -1232,10 +1245,7 @@ function IncidentPage() {
       ] }, id)) }),
       /* @__PURE__ */ jsxs("div", { className: "incident-ledger-toolbar", children: [
         /* @__PURE__ */ jsxs("label", { className: "incident-ledger-search", children: [
-          /* @__PURE__ */ jsxs("svg", { width: "17", height: "17", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", "aria-hidden": "true", children: [
-            /* @__PURE__ */ jsx("circle", { cx: "10.5", cy: "10.5", r: "6.5" }),
-            /* @__PURE__ */ jsx("path", { d: "m15.5 15.5 4.5 4.5" })
-          ] }),
+          /* @__PURE__ */ jsx(IncidentAction, { kind: "search" }),
           /* @__PURE__ */ jsx("input", { "aria-label": ui("\u641C\u7D22\u54CD\u5E94\u4E8B\u4EF6"), placeholder: ui("\u641C\u7D22\u4E8B\u4EF6\u540D\u79F0\u3001\u7F16\u53F7\u6216\u6765\u6E90 / \u76EE\u6807 IP"), value: query, onChange: (e) => {
             setQuery(e.target.value);
             setCasePage(1);
@@ -1299,7 +1309,8 @@ function IncidentPage() {
     ] }) : /* @__PURE__ */ jsxs(Fragment2, { children: [
       /* @__PURE__ */ jsxs("div", { className: "incident-breadcrumb", children: [
         /* @__PURE__ */ jsxs("a", { className: "incident-back", href: caseHref(""), onClick: (event) => followCase(event, ""), children: [
-          "\u2190 ",
+          /* @__PURE__ */ jsx(IncidentAction, { kind: "back" }),
+          " ",
           ui("\u8FD4\u56DE\u4E8B\u4EF6\u53F0\u8D26")
         ] }),
         /* @__PURE__ */ jsx("span", { children: ui(tab === "settings" ? "\u4E3B\u673A\u4E0E\u8FDE\u63A5" : "\u4E8B\u4EF6\u8C03\u67E5") })
@@ -1396,7 +1407,7 @@ function IncidentPage() {
                 setStatusOpen(true);
               }, children: ui("\u66F4\u65B0\u72B6\u6001") }),
               /* @__PURE__ */ jsxs("a", { className: "export-report", href: BASE + "/cases/" + detail.id + "/report.md", download: true, children: [
-                /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5" }) }),
+                /* @__PURE__ */ jsx(IncidentAction, { kind: "download" }),
                 ui("\u5BFC\u51FA\u62A5\u544A")
               ] }),
               /* @__PURE__ */ jsx("button", { className: "danger", disabled: !!busy || locked, onClick: () => setDeleteOpen(true), children: ui("\u5220\u9664\u4E8B\u4EF6") })

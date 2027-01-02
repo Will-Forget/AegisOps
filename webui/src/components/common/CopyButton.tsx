@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 import { useToast } from './Toast';
 import { copyText } from '@/utils/clipboard';

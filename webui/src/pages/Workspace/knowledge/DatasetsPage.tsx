@@ -130,7 +130,7 @@ function DatasetForm({ dataset, onClose, onSaved }: { dataset?: Dataset; onClose
     const last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-  }}><EntitySheet open mode={target ? 'edit' : 'create'} entityType={t('knowledge.datasets.entityType')} entityName={target?.name}
+  }}><EntitySheet moduleKind="knowledge" open mode={target ? 'edit' : 'create'} entityType={t('knowledge.datasets.entityType')} entityName={target?.name}
     hideRex hideTest rexSystemContext="" rexWelcomeMessage="" onClose={() => { if (!busy) onClose(); }} onSubmit={submit}
     submitLabel={t(target ? 'knowledge.save' : 'knowledge.create')} submitDisabled={!name.trim()} submitLoading={busy}>
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); void submit(); }}>

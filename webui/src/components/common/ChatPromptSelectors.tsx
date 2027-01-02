@@ -2,7 +2,7 @@ import ModelReasoningBadge from '@/components/common/ModelReasoningBadge';
 import ModelPreferencesDialog from './ModelPreferencesDialog';
 import {ModelBrandIcon, brandStyle, AgentIdentity, agentStyle} from '@/components/common/VisualIdentity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, ChevronDown, Cpu, Info, Sparkles, Settings2 } from 'lucide-react';
+import { Bot, ChevronDown, Cpu, Info, Sparkles, Settings2 } from '@/components/common/ActionMarks';
 import { useTranslation } from 'react-i18next';
 
 import type { Agent } from '@/api/agent';
@@ -311,7 +311,7 @@ export function ChatAgentDisplay({
       className="flex h-7 w-auto max-w-[150px] min-w-0 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-600 dark:text-zinc-300"
       title={t('agentPicker.title')}
     >
-      <Bot className="h-3 w-3 shrink-0" />
+      <Bot className="h-4 w-4 shrink-0" />
       <span className="truncate font-medium">
         {selectedAgentInfo ? getAgentDisplayName(selectedAgentInfo, i18n.language) : formatAgentName(selectedAgent)}
       </span>
@@ -373,7 +373,7 @@ export function ChatAgentPicker({
         className="flex h-7 w-auto max-w-[150px] min-w-0 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-600 transition-colors hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
         title={t('agentPicker.title')}
       >
-        <Bot className="h-3 w-3 shrink-0" />
+        <Bot className="h-4 w-4 shrink-0" />
         <span className="truncate font-medium">
           {selectedAgentInfo ? getAgentDisplayName(selectedAgentInfo, i18n.language) : formatAgentName(selectedAgent)}
         </span>

@@ -10,8 +10,8 @@ export default function UtilityGlyph({ kind }: { kind: UtilityKind }) {
   sun: <><path d="m12 5 5 3v7l-5 3-5-3V8zm0 3-2 1v4l2 2 2-2V9z" fillRule="evenodd"/><path d="M11 0h2v3h-2zM11 21h2v3h-2zM0 11h3v2H0zM21 11h3v2h-3zM3 2l3 3-2 2-3-3zM19 17l3 3-2 2-3-3zM18 5l3-3 2 2-3 3zM1 20l3-3 2 2-3 3z"/></>,
   moon: <path d="M14 1a10 10 0 1 0 9 14A10 10 0 0 1 14 1zm-4 4c0 7 3 11 9 12A7 7 0 1 1 10 5z" fillRule="evenodd"/>,
   system: <><path d="M1 3h22v15H1zm3 3v9h16V6z" fillRule="evenodd"/><path d="M10 18h4v3h5v2H5v-2h5zM6 11l3-3 3 3 4-4 2 2-6 6-3-3-1 1z"/></>,
-  collapse: <><path d="M2 3h20v18H2zm3 3v12h3V6zm6 0v12h8V6z" fillRule="evenodd"/><path d="m16 7-4 5 4 5v-4h2v-2h-2z"/></>,
-  expand: <><path d="M2 3h20v18H2zm3 3v12h3V6zm6 0v12h8V6z" fillRule="evenodd"/><path d="m13 7 5 5-5 5v-4h-1v-2h1z"/></>,
+  collapse: <g ><rect x="1" y="2" width="22" height="20" rx="5" fill="#388bc2"/><path fill="#35c8af" d="M6 2h3v20H6q-5 0-5-5V7q0-5 5-5Z"/><path d="m17 8-4 4 4 4" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></g>,
+  expand: <g transform="translate(24 0) scale(-1 1)"><rect x="1" y="2" width="22" height="20" rx="5" fill="#388bc2"/><path fill="#35c8af" d="M6 2h3v20H6q-5 0-5-5V7q0-5 5-5Z"/><path d="m17 8-4 4 4 4" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></g>,
  };
  const refined: Partial<Record<UtilityKind,ReactNode>> = {
   sun: <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">

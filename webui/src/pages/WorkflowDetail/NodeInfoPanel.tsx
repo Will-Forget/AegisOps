@@ -4,7 +4,8 @@
  */
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, AlertCircle, Save, Loader2, ChevronDown, ChevronRight, Play, RotateCcw, Maximize2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { X, AlertCircle, Save, ChevronDown, ChevronRight, Play, RotateCcw, Maximize2 } from '@/components/common/ActionMarks';
 import {
   workflowAPI,
   Workflow,

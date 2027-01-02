@@ -1,0 +1,25 @@
+.yushu-creation-sheet[data-sheet-module]{--sheet-soft:color-mix(in srgb,var(--sheet-hue) 11%,rgb(var(--ui-surface)));--sheet-edge:color-mix(in srgb,var(--sheet-hue) 32%,rgb(var(--ui-border)));--sheet-ink:color-mix(in srgb,var(--sheet-hue) 70%,rgb(var(--ui-text)));--resource-accent:var(--sheet-hue)!important;--resource-soft:var(--sheet-soft)!important;--skin-accent:var(--sheet-hue);--skin-selected:var(--sheet-soft);--skin-border:var(--sheet-edge);border-left:1px solid var(--sheet-edge)}
+.dark .yushu-creation-sheet[data-sheet-module]{--sheet-ink:color-mix(in srgb,var(--sheet-light) 74%,white);--sheet-soft:color-mix(in srgb,var(--sheet-hue) 19%,rgb(var(--ui-surface)))}
+html body .yushu-entity-sheet[data-sheet-module] .yushu-creation-header{background:linear-gradient(115deg,var(--sheet-soft),rgb(var(--ui-surface)))!important;border-color:var(--sheet-edge)!important}
+html body .yushu-entity-sheet[data-sheet-module] .yushu-creation-icon{background:none!important;width:48px;height:48px;border:none!important;box-shadow:none!important;padding:0!important;overflow:visible}
+html body .yushu-entity-sheet[data-sheet-module] .yushu-creation-icon svg{width:44px!important;height:44px!important;stroke:none!important}
+html body .yushu-entity-sheet[data-sheet-module] :is(.yushu-creation-header h2,.yushu-guide-intro h3){color:var(--sheet-ink)!important;font-weight:700}
+html body .yushu-entity-sheet[data-sheet-module] :is(.yushu-creation-body,.yushu-creation-footer){background:linear-gradient(145deg,color-mix(in srgb,var(--sheet-hue) 4%,rgb(var(--ui-canvas))),rgb(var(--ui-surface)))!important}
+html body .yushu-entity-sheet[data-sheet-module] :is(.yushu-creation-tab[aria-pressed=true],.yushu-guide-symbol,.yushu-guide-action:hover,.aegis-guide-highlight){background:var(--sheet-soft)!important;color:var(--sheet-ink)!important;border-color:var(--sheet-edge)!important}
+html body .yushu-entity-sheet[data-sheet-module] :is(.yushu-creation-tabs,[data-yushu-composer],.yushu-guide-action){border-color:var(--sheet-edge)!important}
+html body .yushu-entity-sheet[data-sheet-module] :is([data-yushu-composer]:focus-within,input:focus,textarea:focus,select:focus){border-color:var(--sheet-hue)!important;box-shadow:0 0 0 3px var(--sheet-soft)!important}
+.yushu-entity-sheet[data-sheet-module] [data-action-mark]:not([data-action-mark=delete]):not([data-action-mark=failed]):not([data-action-mark=alert]) stop:first-child{stop-color:var(--sheet-light)}
+.yushu-entity-sheet[data-sheet-module] [data-action-mark] stop:last-child{stop-color:var(--sheet-hue)}
+.yushu-entity-sheet[data-sheet-module] .yushu-creation-tab svg[data-action-mark]{width:17px;height:17px}
+.yushu-entity-sheet[data-sheet-module] .yushu-creation-tab[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--sheet-edge)}
+html body .yushu-entity-sheet[data-sheet-module] .yushu-creation-footer button.bg-red-600{background:var(--sheet-hue)!important;color:white!important}
+.yushu-workflow-create-tabs .wf-tab-content{display:inline-flex;align-items:center;justify-content:center;gap:7px;vertical-align:middle;line-height:1.4}
+.yushu-workflow-create-tabs .wf-tab-content svg,.yushu-canvas-tabs svg[data-action-mark]{width:17px;height:17px}
+
+html body .yushu-entity-sheet[data-sheet-module] .yushu-guide-action:not(:hover):not(.aegis-guide-highlight) {border-color:color-mix(in srgb,var(--sheet-hue) 14%,rgb(var(--ui-border)))!important}
+html body .yushu-entity-sheet[data-sheet-module] .yushu-guide-intro .yushu-guide-symbol {background:var(--sheet-soft)!important;border-color:var(--sheet-edge)!important}
+html body .yushu-entity-sheet[data-sheet-module] .yushu-creation-body [data-yushu-composer] {background:color-mix(in srgb,var(--sheet-hue) 3%,rgb(var(--ui-surface)))!important}
+html body .yushu-entity-sheet[data-sheet-module] .yushu-guide-intro .atlas-guide-brand{background:rgba(255,255,255,.95);padding:3px;border-radius:9px}
+html body .yushu-entity-sheet[data-sheet-module] button:focus-visible {outline:2px solid var(--sheet-hue);outline-offset:2px}
+.yushu-workflow-create-tabs .wf-tab-content,.yushu-canvas-tabs button {white-space:nowrap}
+@media(max-width:480px){.yushu-workflow-create-tabs .wf-tab-content{gap:4px}.yushu-workflow-create-tabs .wf-tab-content svg{width:14px;height:14px}}

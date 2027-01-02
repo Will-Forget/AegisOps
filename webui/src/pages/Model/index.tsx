@@ -1675,7 +1675,7 @@ function AddProviderDialog({ connectedIds, onClose, onAdded }: {
 我可以帮你找到 API Key 的获取方式，以及配置建议。`;
 
   return (
-    <EntitySheet resizable={false} surfaceClassName={`aegis-model-sheet aegis-provider-sheet${selectedCatalog ? ' has-provider-brand' : ''}`}
+    <EntitySheet moduleKind="model" resizable={false} surfaceClassName={`aegis-model-sheet aegis-provider-sheet${selectedCatalog ? ' has-provider-brand' : ''}`}
       surfaceStyle={selectedCatalog ? brandStyle(`${selectedCatalog.id} ${selectedCatalog.name}`) : undefined}
       open
       mode="create"
@@ -2204,7 +2204,7 @@ Provider: ${provider.name} (${provider.id})
 - 设置正确的价格`;
 
   return (
-    <EntitySheet resizable={false} surfaceClassName="aegis-model-sheet"
+    <EntitySheet moduleKind="model" resizable={false} surfaceClassName="aegis-model-sheet"
       open
       surfaceStyle={brandStyle(`${provider.id} ${provider.name}`)}
       mode="create"
@@ -2384,7 +2384,7 @@ function ConfigureProviderDialog({ provider, existingCredentials, loadingModels,
     }
     finally { lock.current = false; setSaving(false); }
   };
-  return <EntitySheet resizable={false} surfaceClassName="aegis-model-sheet aegis-provider-sheet has-provider-brand" surfaceStyle={brandStyle(`${provider.id} ${provider.name}`)} open mode="edit" entityType={t('configuration.provider')} entityName={provider.name} width={720} minWidth={360} maxWidth={960} icon={<ModelBrandIcon value={`${provider.id} ${provider.name}`} />} rexSystemContext="" rexWelcomeMessage="" hideRex hideTest initialTab="form" submitLabel={t('compact.save')} submitLoading={saving} submitDisabled={saving || !ready || loadingModels} onSubmit={save} onClose={onClose} footerLeft={<button type="button" disabled={saving} onClick={onDelete} className="flex items-center gap-1.5 text-xs text-red-600"><Trash2 className="h-3.5 w-3.5" />{t('form.removeProvider')}</button>}>
+  return <EntitySheet moduleKind="model" resizable={false} surfaceClassName="aegis-model-sheet aegis-provider-sheet has-provider-brand" surfaceStyle={brandStyle(`${provider.id} ${provider.name}`)} open mode="edit" entityType={t('configuration.provider')} entityName={provider.name} width={720} minWidth={360} maxWidth={960} icon={<ModelBrandIcon value={`${provider.id} ${provider.name}`} />} rexSystemContext="" rexWelcomeMessage="" hideRex hideTest initialTab="form" submitLabel={t('compact.save')} submitLoading={saving} submitDisabled={saving || !ready || loadingModels} onSubmit={save} onClose={onClose} footerLeft={<button type="button" disabled={saving} onClick={onDelete} className="flex items-center gap-1.5 text-xs text-red-600"><Trash2 className="h-3.5 w-3.5" />{t('form.removeProvider')}</button>}>
     <div className="space-y-6">
       <div className="space-y-4">
         {custom && <label className="block space-y-1.5 text-sm font-medium text-gray-700">{t('configuration.providerName')}<input value={name} disabled={saving} onChange={e => setName(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2.5 font-normal" /></label>}
@@ -2544,7 +2544,7 @@ function ModelDetailSheet({
   };
 
   return (
-    <EntitySheet resizable={false} surfaceClassName="aegis-model-sheet aegis-model-edit-sheet" surfaceStyle={brandStyle(model.id)}
+    <EntitySheet moduleKind="model" resizable={false} surfaceClassName="aegis-model-sheet aegis-model-edit-sheet" surfaceStyle={brandStyle(model.id)}
       open
       mode="edit"
       entityType={t('form.model')}
