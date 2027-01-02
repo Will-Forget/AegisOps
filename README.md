@@ -20,9 +20,9 @@
 
 ## 产品演示
 
-https://github.com/user-attachments/assets/5eb67043-25b8-4cc0-8007-a2400ffd946b
+https://github.com/user-attachments/assets/735d392c-8fd4-4e4a-a23e-a451573907ca
 
-41 秒动态演示：登录与首页、Atlas Worker、工作流节点诊断、应急响应和漏洞运营（视频录制于早前版本，新增的资产测绘与在线技能市场见下方[页面导览](#页面导览)）。
+60 秒 4K 动态演示：从企业门户风险出发，串联资产测绘、产品与版本登记、威胁情报核实、漏洞整改闭环、态势感知研判与应急响应报告，最终收束到五个工作空间——让每一次研判，都有据可循。更多界面见下方[页面导览](#页面导览)。
 
 ![AegisOps 工作台首页](docs/images/2027.01.02/dashboard.png)
 
